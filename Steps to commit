@@ -1,0 +1,64 @@
+# HOW TO COMMIT CHANGES FROM VS CODE TO GITHUB
+
+### 1. Open your project
+Open your GitHub repository folder in VS Code.
+
+### 2. Open the terminal
+Press `Ctrl + ~`
+
+### 3. Check your current branch
+```bash
+git branch --show-current
+```
+
+### 4. Check your changes
+```bash
+git status
+```
+
+### 5. Stage all changes
+```bash
+git add .
+```
+
+### 6. Commit your changes
+```bash
+git commit -m "Describe your changes here"
+```
+
+Example:
+```bash
+git commit -m "Updated sensor data visualization"
+```
+
+### 7. Pull the latest changes from GitHub
+```bash
+git pull --rebase origin main
+```
+
+### 8. Push your changes to GitHub
+```bash
+git push origin main
+```
+
+### 9. Verify
+Refresh your GitHub repository page. Your changes should now appear!
+
+---
+
+## IMPORTANT NOTES
+
+- `git add .` = Stage changes.
+- `git commit` = Save changes locally.
+- `git pull` = Get the latest changes from GitHub.
+- `git push` = Upload your changes to GitHub.
+
+### IF YOU GET AN ERROR
+- Unstaged changes: Stage and commit them first.
+- Merge conflicts: Resolve conflicts before continuing.
+- Push rejected: Pull the latest changes before pushing again.
+- Authentication error: Sign in to GitHub through VS Code.
+
+**Always check `git status` before starting.**
+
+**NOTE:** Replace `main` with your actual branch name if you're working on another branch.
