@@ -8,16 +8,36 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
+import requests
 import streamlit as st
+
+DEFAULT_WOKWI_TOPIC = "agroblend-ec-482443763290363905"
 
 # FAO Irrigation & Drainage Paper No. 29 (Table 4) — Irrigation water ECw (dS/m)
 FAO29_CROPS: dict[str, dict[str, Any]] = {
     "Rice":    {"stages": {"Seed": 1.5, "Veg": 2.0, "Flow": 1.8, "Mat": 2.2}, "max_ec": 2.6},
+    "Wheat":   {"stages": {"Seed": 2.5, "Veg": 3.5, "Flow": 4.0, "Mat": 4.5}, "max_ec": 4.8},
+    "Tomato":  {"stages": {"Seed": 1.2, "Veg": 1.7, "Flow": 1.9, "Mat": 2.1}, "max_ec": 2.3},
+    "Cotton":  {"stages": {"Seed": 3.0, "Veg": 4.5, "Flow": 5.0, "Mat": 5.5}, "max_ec": 6.0},
+    "Maize":   {"stages": {"Seed": 0.9, "Veg": 1.1, "Flow": 1.2, "Mat": 1.4}, "max_ec": 1.7},
     "Coconut": {"stages": {"Seed": 1.0, "Veg": 1.5, "Flow": 1.8, "Mat": 2.0}, "max_ec": 2.6},
     "Banana":  {"stages": {"Seed": 0.7, "Veg": 0.8, "Flow": 0.8, "Mat": 0.9}, "max_ec": 1.0},
-    "Tomato":  {"stages": {"Seed": 1.2, "Veg": 1.7, "Flow": 1.9, "Mat": 2.1}, "max_ec": 2.3},
     "Custom":  {"stages": {"Seed": 1.5, "Veg": 1.5, "Flow": 1.5, "Mat": 1.5}, "max_ec": 2.0},
 }
+
+
+def extract_sensor_ecs(state: TelemetryState) -> tuple[float, float] | None:
+    """Return (freshwater_ec, saline_ec) from a Wokwi TelemetryState."""
+    ec = state.ec_sources
+    if not any(v > 0 for v in ec):
+        return None
+    source_map = {"Rain": ec[0], "Bore1": ec[1], "Bore2": ec[2]}
+    fresh_val = source_map.get(state.src_low, ec[0])
+    saline_val = source_map.get(state.src_high, max(ec[1], ec[2]))
+    if saline_val <= fresh_val:
+        fresh_val = min(ec)
+        saline_val = max(ec)
+    return (round(float(fresh_val), 2), round(float(saline_val), 2))
 
 LOCK_MESSAGES: dict[str, dict[str, str]] = {
     "NONE": {
@@ -46,7 +66,7 @@ LOCK_MESSAGES: dict[str, dict[str, str]] = {
     },
 }
 
-THEME_CSS = """
+PAGE_THEME_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
@@ -62,6 +82,11 @@ html, body, [class*="css"] {
     padding-bottom: 2.5rem;
     max-width: 1380px;
 }
+</style>
+"""
+
+THEME_CSS = """
+<style>
 .wk-hero {
     background: linear-gradient(130deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.14) 60%, rgba(15, 23, 42, 0.65));
     border: 1px solid rgba(52, 211, 153, 0.36);
@@ -146,6 +171,11 @@ button[data-baseweb="tab"] {
     font-weight: 700 !important;
     font-size: 15px !important;
     padding: 10px 18px !important;
+    color: #E2E8F0 !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #6EE7B7 !important;
+    background: rgba(16, 185, 129, 0.18) !important;
 }
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: rgba(11, 22, 34, 0.72);
@@ -249,6 +279,35 @@ def parse_wokwi_line(raw_line: str) -> TelemetryState:
         )
 
     raise ValueError("Paste a Wokwi JSON line ({...}) or LoRa frame (LORA_TX|...).")
+
+
+def fetch_latest_wokwi_cloud(topic: str = DEFAULT_WOKWI_TOPIC) -> tuple[TelemetryState, str] | None:
+    """Poll ntfy.sh for the newest telemetry JSON pushed by Wokwi ESP32."""
+    clean_topic = topic.strip()
+    if not clean_topic:
+        return None
+    try:
+        resp = requests.get(
+            f"https://ntfy.sh/{clean_topic}/json?poll=1",
+            timeout=3,
+        )
+        if resp.status_code != 200 or not resp.text.strip():
+            return None
+        lines = [ln for ln in resp.text.strip().splitlines() if ln.strip()]
+        for raw_line in reversed(lines):
+            envelope = json.loads(raw_line)
+            if envelope.get("event") != "message":
+                continue
+            payload = envelope.get("message", "")
+            msg_id = str(envelope.get("id", ""))
+            try:
+                parsed = parse_wokwi_line(payload)
+                return (parsed, msg_id)
+            except Exception:
+                continue
+    except Exception:
+        return None
+    return None
 
 
 def compute_optimal_blend(
@@ -439,8 +498,10 @@ def _render_schematic(state: TelemetryState) -> str:
     """
 
 
-def render_wokwi_panel(lang: str = "en") -> TelemetryState:
+def render_wokwi_panel(lang: str = "en", apply_page_theme: bool = False) -> TelemetryState:
     """Render the enlarged, beautified Wokwi Live Embed + Twin Controls + Schematic + Bilingual Voice."""
+    if apply_page_theme:
+        st.markdown(PAGE_THEME_CSS, unsafe_allow_html=True)
     st.markdown(THEME_CSS, unsafe_allow_html=True)
 
     tab_wokwi, tab_sim, tab_paste = st.tabs([
@@ -456,7 +517,11 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
             key="wk_embed_url",
         )
         st.markdown('<div class="wk-iframe-wrap">', unsafe_allow_html=True)
-        st.iframe(wokwi_url, height=640)
+        st.iframe(
+            wokwi_url,
+            height=640,
+            alt="Wokwi ESP32 salinity sensor and irrigation valve simulator",
+        )
         st.markdown("</div>", unsafe_allow_html=True)
         st.caption(
             "Start your ESP32 simulation above. Copy any JSON or LORA_TX line from Wokwi's Serial Monitor "
@@ -468,8 +533,12 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
         raw = st.text_area("Paste Wokwi JSON or LORA_TX line:", value=sample, height=105, key="wk_paste")
         if st.button("Load Wokwi Frame", type="primary", key="wk_load"):
             try:
-                st.session_state["wk_parsed"] = parse_wokwi_line(raw)
-                st.success("Loaded live Wokwi reading!")
+                parsed_state = parse_wokwi_line(raw)
+                st.session_state["wk_parsed"] = parsed_state
+                st.session_state["wk_latest_state"] = parsed_state.to_dict()
+                st.session_state["wk_sync_requested"] = True
+                st.success("Loaded live Wokwi reading! Syncing to dashboard...")
+                st.rerun()
             except Exception as exc:
                 st.error(f"Parse error: {exc}")
 
@@ -496,6 +565,7 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
     state = sim_state
     if "wk_parsed" in st.session_state and st.checkbox("Use Pasted Wokwi Frame", value=True, key="wk_use_pasted"):
         state = st.session_state["wk_parsed"]
+    st.session_state["wk_latest_state"] = state.to_dict()
 
     net_pill = (
         f'<span class="wk-pill wk-pill-lora">📡 Offline LoRa · {state.lora_rssi} dBm</span>'
@@ -817,6 +887,7 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
         </html>
         """,
         height=205,
+        alt="Bilingual farmer voice assistant panel",
     )
 
     with st.expander("📡 Raw Wokwi / LoRa Frame"):
@@ -830,4 +901,4 @@ if __name__ == "__main__":
     top_l, top_r = st.columns([4, 1])
     top_l.markdown("## 🌱 AgroBlend AI — Smart Saline Water Controller")
     lang_pick = top_r.radio("Language / மொழி", ["English", "தமிழ்"], horizontal=True)
-    render_wokwi_panel(lang="ta" if lang_pick == "தமிழ்" else "en")
+    render_wokwi_panel(lang="ta" if lang_pick == "தமிழ்" else "en", apply_page_theme=True)

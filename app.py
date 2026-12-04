@@ -4,8 +4,17 @@
 
 # 1. IMPORT ALL REQUIRED MODULES
 import html
+import random
 from datetime import datetime
 import streamlit as st
+from wokwi_sim import (
+    DEFAULT_WOKWI_TOPIC,
+    FAO29_CROPS,
+    TelemetryState,
+    extract_sensor_ecs,
+    fetch_latest_wokwi_cloud,
+    render_wokwi_panel,
+)
 
 # 2. PAGE CONFIGURATION
 st.set_page_config(
@@ -100,6 +109,11 @@ html, body, [class*="css"] {
 }
 
 /* Primary & Secondary Buttons */
+button[kind="primary"],
+button[kind="primary"] * {
+    color: #FFFFFF !important;
+}
+
 button[kind="primary"] {
     background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%) !important;
     border: 1px solid #A78BFA !important;
@@ -250,12 +264,23 @@ div[data-testid="stMetric"] {
     box-shadow: 0 6px 16px rgba(8, 3, 18, 0.3);
 }
 
-div[data-testid="stMetric"] label {
-    color: #9CA3AF !important;
+div[data-testid="stMetric"] label,
+div[data-testid="stMetricLabel"] {
+    color: #C4B5FD !important;
 }
 
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+div[data-testid="stMetric"] [data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] {
     color: #FFFFFF !important;
+}
+
+[data-testid="stAppViewContainer"] label {
+    color: #E9D5FF !important;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+    color: #CBD5E1 !important;
 }
 
 /* Custom KPI Cards */
@@ -308,6 +333,26 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] {
     margin-top: 6px;
     font-weight: 500;
     font-family: 'JetBrains Mono', monospace;
+}
+
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 8px 0 14px 0;
+}
+
+@media (max-width: 900px) {
+    .sensor-grid { grid-template-columns: 1fr; }
+}
+
+.sensor-card {
+    background: linear-gradient(180deg, #24114A 0%, #160A2E 100%);
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    border-left: 5px solid var(--accent, #38BDF8);
+    border-radius: 14px;
+    padding: 13px 16px;
+    box-shadow: 0 8px 22px rgba(8, 3, 18, 0.35);
 }
 
 /* Live Validation Strip */
@@ -435,59 +480,226 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] {
 """, unsafe_allow_html=True)
 
 
-# 4. BUILT-IN CROP EC REFERENCE VALUES
-# Values represent soil salinity threshold (ECe),
-# NOT direct irrigation-water EC limits.
+# 4. BUILT-IN CROP EC REFERENCE VALUES & FAO-29 IRRIGATION ECw TARGETS
+# `ece` values represent soil salinity threshold (ECe);
+# `stages` / `max_ec` represent FAO-29 irrigation-water ECw targets (dS/m).
+GROWTH_STAGES = ["Seed", "Veg", "Flow", "Mat"]
+SENSOR_MODES = ["Simulated EC Sensors", "Wokwi Simulator Sync", "Manual Override"]
+
 CROP_DATA = {
-    "Rice": {"ece": 3.0, "icon": "🌾"},
-    "Wheat": {"ece": 6.0, "icon": "🌾"},
-    "Tomato": {"ece": 2.5, "icon": "🍅"},
-    "Cotton": {"ece": 7.7, "icon": "☁️"},
-    "Maize": {"ece": 1.7, "icon": "🌽"},
-    "Coconut": {"ece": None, "icon": "🥥"},
-    "Banana": {"ece": None, "icon": "🍌"},
+    "Rice": {"ece": 3.0, "icon": "🌾", **FAO29_CROPS["Rice"]},
+    "Wheat": {"ece": 6.0, "icon": "🌾", **FAO29_CROPS["Wheat"]},
+    "Tomato": {"ece": 2.5, "icon": "🍅", **FAO29_CROPS["Tomato"]},
+    "Cotton": {"ece": 7.7, "icon": "☁️", **FAO29_CROPS["Cotton"]},
+    "Maize": {"ece": 1.7, "icon": "🌽", **FAO29_CROPS["Maize"]},
+    "Coconut": {"ece": None, "icon": "🥥", **FAO29_CROPS["Coconut"]},
+    "Banana": {"ece": None, "icon": "🍌", **FAO29_CROPS["Banana"]},
 }
 
 
-# 5. SESSION STATE & SYNC HELPERS
+# 5. SESSION STATE, SENSOR RETRIEVAL & TARGET EC HELPERS
 SYNC_DEFAULTS = {
     "language": "English",
     "crop": "Rice",
-    "freshwater_ec": 0.3,
-    "saline_ec": 5.0,
+    "growth_stage": "Veg",
+    "sensor_mode": "Simulated EC Sensors",
+    "freshwater_ec": 0.35,
+    "saline_ec": 5.10,
     "total_volume": 100.0,
-    "target_ec": 1.0,
+    "target_ec": 2.00,
+    "manual_target_override": False,
 }
 
 for field, default_val in SYNC_DEFAULTS.items():
     if field not in st.session_state:
         st.session_state[field] = default_val
-    st.session_state[f"sb_{field}"] = st.session_state[field]
-    st.session_state[f"main_{field}"] = st.session_state[field]
+    st.session_state.setdefault(f"sb_{field}", st.session_state[field])
+    st.session_state.setdefault(f"main_{field}", st.session_state[field])
 
-if "history" not in st.session_state:
-    st.session_state.history = []
+st.session_state.setdefault("history", [])
+st.session_state.setdefault("calc_error", None)
+st.session_state.setdefault("nav_view", "🏠 Full Dashboard")
+st.session_state.setdefault("sensor_read_time", datetime.now().strftime("%H:%M:%S"))
+st.session_state.setdefault("sensor_source_note", "Simulated EC Probes (Fresh + Saline)")
+st.session_state.setdefault("wokwi_topic", DEFAULT_WOKWI_TOPIC)
+st.session_state.setdefault("wokwi_auto_poll", True)
+st.session_state.setdefault("wk_last_cloud_id", None)
+st.session_state.setdefault("wk_last_cloud_crop", None)
+st.session_state.setdefault("wk_last_cloud_stage", None)
 
-if "calc_error" not in st.session_state:
-    st.session_state.calc_error = None
 
-if "nav_view" not in st.session_state:
-    st.session_state.nav_view = "🏠 Full Dashboard"
+def set_synced_field(canonical_key: str, value: object) -> None:
+    """Update canonical, main, and sidebar state before widgets instantiate."""
+    st.session_state[canonical_key] = value
+    st.session_state[f"main_{canonical_key}"] = value
+    st.session_state[f"sb_{canonical_key}"] = value
 
 
 def sync_field(source_key: str, canonical_key: str) -> None:
     """Keep sidebar and main dashboard controls synchronized."""
-    st.session_state[canonical_key] = st.session_state[source_key]
+    set_synced_field(canonical_key, st.session_state[source_key])
+
+
+def apply_sensor_readings(fresh_val: float, saline_val: float, source_note: str) -> None:
+    """Store detected sensor EC readings in session state."""
+    set_synced_field("freshwater_ec", round(float(fresh_val), 2))
+    set_synced_field("saline_ec", round(float(saline_val), 2))
+    st.session_state["sensor_read_time"] = datetime.now().strftime("%H:%M:%S")
+    st.session_state["sensor_source_note"] = source_note
+
+
+def detect_simulated_sensors() -> None:
+    """Simulate EC probe detection for freshwater and saline water tanks."""
+    fresh_val = round(random.uniform(0.20, 0.65), 2)
+    saline_val = round(random.uniform(3.20, 7.20), 2)
+    apply_sensor_readings(fresh_val, saline_val, "Simulated EC Probes (Live Read)")
+
+
+def sync_from_wokwi_state(fetch_cloud: bool = False) -> bool:
+    """Retrieve Freshwater and Saline EC from Wokwi Wi-Fi stream or Twin state."""
+    wk_state = None
+    source_prefix = "Wokwi Simulator"
+
+    if fetch_cloud:
+        cloud_res = fetch_latest_wokwi_cloud(st.session_state.get("wokwi_topic", DEFAULT_WOKWI_TOPIC))
+        if cloud_res is not None:
+            cloud_state, msg_id = cloud_res
+            st.session_state["wk_last_cloud_id"] = msg_id
+            st.session_state["wk_parsed"] = cloud_state
+            st.session_state["wk_latest_state"] = cloud_state.to_dict()
+            if cloud_state.crop != st.session_state.get("wk_last_cloud_crop"):
+                st.session_state["wk_sync_crop"] = True
+                st.session_state["wk_last_cloud_crop"] = cloud_state.crop
+            if cloud_state.stage != st.session_state.get("wk_last_cloud_stage"):
+                st.session_state["wk_sync_stage"] = True
+                st.session_state["wk_last_cloud_stage"] = cloud_state.stage
+            wk_state = cloud_state
+            source_prefix = "Wokwi Live Wi-Fi"
+
+    if wk_state is None:
+        if st.session_state.get("wk_use_pasted", True) and isinstance(
+            st.session_state.get("wk_parsed"), TelemetryState
+        ):
+            wk_state = st.session_state["wk_parsed"]
+            if st.session_state.get("wk_last_cloud_id"):
+                source_prefix = "Wokwi Live Wi-Fi"
+        elif isinstance(st.session_state.get("wk_latest_state"), dict):
+            wk_state = TelemetryState(**st.session_state["wk_latest_state"])
+
+    if wk_state is None:
+        return False
+
+    ecs = extract_sensor_ecs(wk_state)
+    if ecs is None:
+        return False
+
+    fw_ec, sw_ec = ecs
+    apply_sensor_readings(
+        fw_ec,
+        sw_ec,
+        f"{source_prefix} ({wk_state.src_low} & {wk_state.src_high})",
+    )
+    if wk_state.crop in CROP_DATA and st.session_state.pop("wk_sync_crop", False):
+        set_synced_field("crop", wk_state.crop)
+    if wk_state.stage in GROWTH_STAGES and st.session_state.pop("wk_sync_stage", False):
+        set_synced_field("growth_stage", wk_state.stage)
+    return True
+
+
+@st.fragment(run_every=3)
+def poll_wokwi_cloud_fragment() -> None:
+    """Poll Wokwi ESP32 cloud relay every 3s and refresh dashboard on new readings."""
+    topic = st.session_state.get("wokwi_topic", DEFAULT_WOKWI_TOPIC)
+    cloud_res = fetch_latest_wokwi_cloud(topic)
+    if cloud_res is None:
+        st.caption(f"Listening for Wokwi Wi-Fi packets on topic `{topic}`...")
+        return
+
+    cloud_state, msg_id = cloud_res
+    if msg_id and msg_id != st.session_state.get("wk_last_cloud_id"):
+        st.session_state["wk_last_cloud_id"] = msg_id
+        st.session_state["wk_parsed"] = cloud_state
+        st.session_state["wk_latest_state"] = cloud_state.to_dict()
+        if cloud_state.crop != st.session_state.get("wk_last_cloud_crop"):
+            st.session_state["wk_sync_crop"] = True
+            st.session_state["wk_last_cloud_crop"] = cloud_state.crop
+        if cloud_state.stage != st.session_state.get("wk_last_cloud_stage"):
+            st.session_state["wk_sync_stage"] = True
+            st.session_state["wk_last_cloud_stage"] = cloud_state.stage
+        st.session_state["wk_sync_requested"] = True
+        st.rerun()
+    st.caption(
+        f"Connected to Wokwi Wi-Fi stream (`{topic}`) • Latest frame `{msg_id}`"
+    )
+
+
+def compute_target_ec_info(
+    crop_name: str, stage: str, fw_ec: float, sw_ec: float
+) -> dict:
+    """Calculate crop-safe Targeted ECw (clamped within detected source EC range)."""
+    crop_info = CROP_DATA[crop_name]
+    ideal_ec = float(crop_info["stages"].get(stage, 1.7))
+    max_ec = float(crop_info["max_ec"])
+
+    if sw_ec <= fw_ec:
+        return {
+            "ideal_ec": ideal_ec,
+            "max_ec": max_ec,
+            "effective_ec": round(fw_ec, 2),
+            "status": "invalid_sources",
+        }
+    if ideal_ec < fw_ec:
+        return {
+            "ideal_ec": ideal_ec,
+            "max_ec": max_ec,
+            "effective_ec": round(fw_ec, 2),
+            "status": "clamped_low",
+        }
+    if ideal_ec > sw_ec:
+        return {
+            "ideal_ec": ideal_ec,
+            "max_ec": max_ec,
+            "effective_ec": round(sw_ec, 2),
+            "status": "clamped_high",
+        }
+    return {
+        "ideal_ec": ideal_ec,
+        "max_ec": max_ec,
+        "effective_ec": round(ideal_ec, 2),
+        "status": "optimal",
+    }
+
+
+# Handle pending Wokwi frame load before any widgets instantiate
+if st.session_state.pop("wk_sync_requested", False):
+    set_synced_field("sensor_mode", "Wokwi Simulator Sync")
+    st.session_state["wk_sync_crop"] = True
+    st.session_state["wk_sync_stage"] = True
+    sync_from_wokwi_state()
+elif st.session_state["sensor_mode"] == "Wokwi Simulator Sync":
+    sync_from_wokwi_state()
+
+# Auto-calculate Targeted EC before widgets instantiate unless manual override is enabled
+_target_info = compute_target_ec_info(
+    st.session_state["crop"],
+    st.session_state["growth_stage"],
+    float(st.session_state["freshwater_ec"]),
+    float(st.session_state["saline_ec"]),
+)
+if not st.session_state["manual_target_override"]:
+    set_synced_field("target_ec", _target_info["effective_ec"])
 
 
 def compute_blend_result(is_preview: bool = False) -> dict | None:
-    """Validate inputs and compute precise mixing quantities."""
+    """Validate inputs and compute saline % and remaining freshwater %."""
     fw_ec = float(st.session_state["freshwater_ec"])
     sw_ec = float(st.session_state["saline_ec"])
     tgt_ec = float(st.session_state["target_ec"])
     tot_vol = float(st.session_state["total_volume"])
     sel_crop = st.session_state["crop"]
+    sel_stage = st.session_state["growth_stage"]
     crop_info = CROP_DATA[sel_crop]
+    target_meta = compute_target_ec_info(sel_crop, sel_stage, fw_ec, sw_ec)
 
     if sw_ec <= fw_ec:
         return {"error": "Saline-water EC must be higher than freshwater EC."}
@@ -501,6 +713,8 @@ def compute_blend_result(is_preview: bool = False) -> dict | None:
         }
 
     saline_fraction = (tgt_ec - fw_ec) / (sw_ec - fw_ec)
+    saline_pct = round(saline_fraction * 100.0, 2)
+    fresh_pct = round(100.0 - saline_pct, 2)
     saline_volume = tot_vol * saline_fraction
     fresh_volume = tot_vol - saline_volume
     est_tds_ppm = tgt_ec * 640.0
@@ -509,16 +723,24 @@ def compute_blend_result(is_preview: bool = False) -> dict | None:
         "error": None,
         "is_preview": is_preview,
         "crop": sel_crop,
+        "growth_stage": sel_stage,
         "crop_icon": crop_info["icon"],
         "crop_limit": crop_info["ece"],
+        "ideal_ecw": target_meta["ideal_ec"],
+        "max_ecw": target_meta["max_ec"],
+        "target_status": target_meta["status"],
         "freshwater_ec": fw_ec,
         "saline_ec": sw_ec,
         "target_ec": tgt_ec,
         "total_volume": tot_vol,
         "saline_fraction": saline_fraction,
+        "saline_pct": saline_pct,
+        "fresh_pct": fresh_pct,
         "fresh_volume": fresh_volume,
         "saline_volume": saline_volume,
         "est_tds_ppm": est_tds_ppm,
+        "sensor_source": st.session_state["sensor_source_note"],
+        "sensor_time": st.session_state["sensor_read_time"],
     }
 
 
@@ -533,20 +755,21 @@ def run_calculation() -> None:
     st.session_state.last_result = outcome
     st.session_state.history.append({
         "Time": datetime.now().strftime("%H:%M:%S"),
-        "Crop": outcome["crop"],
-        "Freshwater EC": round(outcome["freshwater_ec"], 2),
+        "Crop": f"{outcome['crop']} ({outcome['growth_stage']})",
+        "Fresh EC": round(outcome["freshwater_ec"], 2),
         "Saline EC": round(outcome["saline_ec"], 2),
         "Target EC": round(outcome["target_ec"], 2),
+        "Saline (%)": round(outcome["saline_pct"], 2),
+        "Freshwater (%)": round(outcome["fresh_pct"], 2),
+        "Saline (L)": round(outcome["saline_volume"], 2),
         "Freshwater (L)": round(outcome["fresh_volume"], 2),
-        "Saline water (L)": round(outcome["saline_volume"], 2),
     })
 
 
-if "last_result" not in st.session_state:
-    initial_res = compute_blend_result(is_preview=True)
-    st.session_state.last_result = (
-        initial_res if initial_res and not initial_res["error"] else None
-    )
+live_res = compute_blend_result(is_preview=True)
+st.session_state.last_result = (
+    live_res if live_res and not live_res["error"] else None
+)
 
 
 # 6. PRECISION EC SPECTRUM & SALINITY BAR
@@ -1305,6 +1528,33 @@ with st.sidebar:
         args=("sb_crop", "crop"),
     )
 
+    st.selectbox(
+        "Growth Stage",
+        GROWTH_STAGES,
+        key="sb_growth_stage",
+        on_change=sync_field,
+        args=("sb_growth_stage", "growth_stage"),
+    )
+
+    if st.session_state["sensor_mode"] == "Simulated EC Sensors":
+        st.button(
+            "📡 Detect Sensor EC",
+            key="sb_detect_btn",
+            width="stretch",
+            on_click=detect_simulated_sensors,
+        )
+    elif st.session_state["sensor_mode"] == "Wokwi Simulator Sync":
+        st.button(
+            "🔄 Sync Wokwi Sensors",
+            key="sb_wokwi_btn",
+            width="stretch",
+            on_click=sync_from_wokwi_state,
+            kwargs={"fetch_cloud": True},
+        )
+
+    manual_ec_mode = st.session_state["sensor_mode"] == "Manual Override"
+    manual_target_mode = st.session_state["manual_target_override"]
+
     with st.expander("Adjust Water & Mixing Values", expanded=False):
         st.number_input(
             "Freshwater EC (dS/m)",
@@ -1312,6 +1562,7 @@ with st.sidebar:
             max_value=20.0,
             step=0.1,
             key="sb_freshwater_ec",
+            disabled=not manual_ec_mode,
             on_change=sync_field,
             args=("sb_freshwater_ec", "freshwater_ec"),
         )
@@ -1321,6 +1572,7 @@ with st.sidebar:
             max_value=50.0,
             step=0.1,
             key="sb_saline_ec",
+            disabled=not manual_ec_mode,
             on_change=sync_field,
             args=("sb_saline_ec", "saline_ec"),
         )
@@ -1334,28 +1586,36 @@ with st.sidebar:
             args=("sb_total_volume", "total_volume"),
         )
         st.number_input(
-            "Target EC (dS/m)",
+            "Targeted EC (dS/m)",
             min_value=0.0,
             max_value=50.0,
             step=0.1,
             key="sb_target_ec",
+            disabled=not manual_target_mode,
             on_change=sync_field,
             args=("sb_target_ec", "target_ec"),
         )
 
-    if st.button("⚡ Calculate Water Mixing", type="primary", width="stretch", key="sb_calc"):
+    if st.button("⚡ Calculate & Save Run", type="primary", width="stretch", key="sb_calc"):
         run_calculation()
 
     st.divider()
     active_crop = st.session_state["crop"]
+    active_stage = st.session_state["growth_stage"]
     active_icon = CROP_DATA[active_crop]["icon"]
+    sb_res = st.session_state.last_result
+    if sb_res is not None:
+        sb_split = f"Saline: {sb_res['saline_pct']:.1f}% | Fresh: {sb_res['fresh_pct']:.1f}%"
+    else:
+        sb_split = "Check source EC range"
     st.markdown(
         f"""
         <div class="sb-summary-card">
             <strong>Active Telemetry</strong><br/>
-            Crop: {active_icon} {html.escape(active_crop)}<br/>
-            Fresh / Saline EC: {st.session_state['freshwater_ec']:.2f} / {st.session_state['saline_ec']:.2f} dS/m<br/>
-            Target EC: {st.session_state['target_ec']:.2f} dS/m<br/>
+            Crop: {active_icon} {html.escape(active_crop)} ({html.escape(active_stage)})<br/>
+            Fresh / Saline Sensor: {st.session_state['freshwater_ec']:.2f} / {st.session_state['saline_ec']:.2f} dS/m<br/>
+            Targeted EC: {st.session_state['target_ec']:.2f} dS/m<br/>
+            Blend Split: {sb_split}<br/>
             Batch Volume: {st.session_state['total_volume']:.1f} L
         </div>
         """,
@@ -1414,9 +1674,9 @@ if show_setup:
             )
 
         with top_right:
-            st.markdown('<span class="sec-pill">Step 1 • Crop Profile</span>', unsafe_allow_html=True)
+            st.markdown('<span class="sec-pill">Step 1 • Crop &amp; Growth Stage</span>', unsafe_allow_html=True)
             st.subheader("🌾 Crop Selection", anchor="crop-selection")
-            c_sel, c_ref = st.columns([1.3, 1])
+            c_sel, c_stg, c_ref = st.columns([1.2, 1.3, 1.0])
             with c_sel:
                 crop = st.selectbox(
                     crop_label,
@@ -1425,44 +1685,121 @@ if show_setup:
                     on_change=sync_field,
                     args=("main_crop", "crop"),
                 )
+            with c_stg:
+                stage = st.segmented_control(
+                    "Growth stage (FAO-29)",
+                    GROWTH_STAGES,
+                    required=True,
+                    key="main_growth_stage",
+                    on_change=sync_field,
+                    args=("main_growth_stage", "growth_stage"),
+                )
+                if stage is None:
+                    stage = st.session_state["growth_stage"]
             with c_ref:
-                crop_limit = CROP_DATA[crop]["ece"]
-                if crop_limit is not None:
-                    st.metric("Reference soil salinity threshold (ECe)", f"{crop_limit:.1f} dS/m")
-                else:
-                    st.info("No crop ECe threshold configured. Use a locally validated reference.")
+                ideal_ecw = CROP_DATA[crop]["stages"][stage]
+                st.metric(f"Ideal Crop ECw ({stage})", f"{ideal_ecw:.2f} dS/m")
 
+            crop_limit = CROP_DATA[crop]["ece"]
             if crop_limit is not None:
-                st.caption("This is a soil salinity reference, not an irrigation-water EC limit.")
+                st.caption(
+                    f"Soil salinity reference (ECe): {crop_limit:.1f} dS/m • "
+                    f"FAO-29 safe irrigation Target ECw ({stage}): {ideal_ecw:.2f} dS/m "
+                    f"(Max: {CROP_DATA[crop]['max_ec']:.2f} dS/m)."
+                )
+            else:
+                st.caption(
+                    f"FAO-29 irrigation Target ECw ({stage}): {ideal_ecw:.2f} dS/m "
+                    f"(Max: {CROP_DATA[crop]['max_ec']:.2f} dS/m). "
+                    "Validate soil ECe against local guidance."
+                )
 
     with st.container(border=True):
+        st.markdown('<span class="sec-pill">Step 2 • Live Sensor EC Detection</span>', unsafe_allow_html=True)
+        st.subheader("📡 EC Sensor Retrieval & Targeted Blend Setup", anchor="water-quality")
+
+        src_col, btn_col = st.columns([2.2, 1.2], vertical_alignment="bottom")
+        with src_col:
+            sensor_mode = st.segmented_control(
+                "Sensor data source",
+                SENSOR_MODES,
+                required=True,
+                key="main_sensor_mode",
+                on_change=sync_field,
+                args=("main_sensor_mode", "sensor_mode"),
+            )
+            if sensor_mode is None:
+                sensor_mode = st.session_state["sensor_mode"]
+        with btn_col:
+            if sensor_mode == "Simulated EC Sensors":
+                st.button(
+                    "📡 Detect Sensor EC Readings",
+                    key="main_detect_btn",
+                    type="primary",
+                    width="stretch",
+                    on_click=detect_simulated_sensors,
+                )
+            elif sensor_mode == "Wokwi Simulator Sync":
+                st.button(
+                    "🔄 Sync Wokwi Sensor Readings",
+                    key="main_wokwi_btn",
+                    type="primary",
+                    width="stretch",
+                    on_click=sync_from_wokwi_state,
+                    kwargs={"fetch_cloud": True},
+                )
+            else:
+                st.caption("Manual sensor input mode active.")
+
+        if sensor_mode == "Wokwi Simulator Sync":
+            wk_c1, wk_c2 = st.columns([1.4, 1.6], vertical_alignment="bottom")
+            with wk_c1:
+                st.toggle(
+                    "Auto-sync live Wokwi Wi-Fi stream (every 3s)",
+                    key="wokwi_auto_poll",
+                    persist_state="session",
+                )
+            with wk_c2:
+                st.text_input(
+                    "Wokwi Stream Topic (ntfy.sh)",
+                    key="wokwi_topic",
+                    persist_state="session",
+                )
+            if st.session_state["wokwi_auto_poll"]:
+                poll_wokwi_cloud_fragment()
+
+        st.caption(
+            f"Active Sensor Source: **{st.session_state['sensor_source_note']}** • "
+            f"Last Retrieved: `{st.session_state['sensor_read_time']}`"
+        )
+
+        manual_ec = sensor_mode == "Manual Override"
         w_col, m_col = st.columns(2)
 
         with w_col:
-            st.markdown('<span class="sec-pill">Step 2 • Source Water</span>', unsafe_allow_html=True)
-            st.subheader("💧 Water Quality Inputs", anchor="water-quality")
             st.number_input(
-                "Freshwater EC (dS/m)",
+                "Detected Freshwater Sensor EC (dS/m)",
                 min_value=0.0,
                 max_value=20.0,
-                step=0.1,
+                step=0.05,
                 key="main_freshwater_ec",
+                disabled=not manual_ec,
                 on_change=sync_field,
                 args=("main_freshwater_ec", "freshwater_ec"),
             )
             st.number_input(
-                "Saline Water EC (dS/m)",
+                "Detected Saline Water Sensor EC (dS/m)",
                 min_value=0.0,
                 max_value=50.0,
-                step=0.1,
+                step=0.05,
                 key="main_saline_ec",
+                disabled=not manual_ec,
                 on_change=sync_field,
                 args=("main_saline_ec", "saline_ec"),
             )
 
         with m_col:
-            st.markdown('<span class="sec-pill">Step 3 • Blend Target</span>', unsafe_allow_html=True)
-            st.subheader("⚙️ Water Mixing Configuration", anchor="mixing-config")
+            st.subheader("⚙️ Calculated Target EC & Volume", anchor="mixing-config")
             st.number_input(
                 water_label,
                 min_value=1.0,
@@ -1473,19 +1810,39 @@ if show_setup:
                 args=("main_total_volume", "total_volume"),
             )
             st.number_input(
-                "Target irrigation-water EC (dS/m)",
+                "Calculated Targeted EC (dS/m)",
                 min_value=0.0,
                 max_value=50.0,
-                step=0.1,
+                step=0.05,
                 key="main_target_ec",
+                disabled=not st.session_state["manual_target_override"],
                 on_change=sync_field,
                 args=("main_target_ec", "target_ec"),
             )
+            st.toggle(
+                "Manual Target EC override",
+                key="manual_target_override",
+            )
 
-        st.caption(
-            "The target EC must be independently selected using local irrigation, "
-            "soil, crop and water-quality recommendations."
-        )
+        # Explain how Target EC was calculated
+        t_status = _target_info["status"]
+        if t_status == "optimal":
+            st.caption(
+                f"Targeted EC auto-calculated as **{st.session_state['target_ec']:.2f} dS/m** "
+                f"from {crop} ({stage}) FAO-29 irrigation tolerance."
+            )
+        elif t_status == "clamped_low":
+            st.warning(
+                f"Detected Freshwater EC ({st.session_state['freshwater_ec']:.2f} dS/m) exceeds "
+                f"{crop} ({stage}) ideal ECw ({_target_info['ideal_ec']:.2f} dS/m). "
+                f"Targeted EC set to Freshwater EC ({st.session_state['target_ec']:.2f} dS/m) — 0% saline water."
+            )
+        elif t_status == "clamped_high":
+            st.info(
+                f"Detected Saline EC ({st.session_state['saline_ec']:.2f} dS/m) is already below "
+                f"{crop} ({stage}) ideal ECw ({_target_info['ideal_ec']:.2f} dS/m). "
+                f"Targeted EC set to Saline EC ({st.session_state['target_ec']:.2f} dS/m) — 100% saline water."
+            )
 
         # Live precision blend feasibility strip
         preview = compute_blend_result(is_preview=True)
@@ -1495,17 +1852,16 @@ if show_setup:
                 unsafe_allow_html=True,
             )
         elif preview:
-            p_sal = preview["saline_fraction"] * 100.0
-            p_fresh = 100.0 - p_sal
             st.markdown(
-                f'<div class="blend-strip-ok">✓ Valid Blend Window '
-                f'({preview["freshwater_ec"]:.2f} – {preview["saline_ec"]:.2f} dS/m) • '
-                f'Estimated Mix: {p_fresh:.1f}% Freshwater ({preview["fresh_volume"]:.2f} L) / '
-                f'{p_sal:.1f}% Saline ({preview["saline_volume"]:.2f} L)</div>',
+                f'<div class="blend-strip-ok">✓ Sensors Retrieved '
+                f'(Fresh: {preview["freshwater_ec"]:.2f} dS/m | Saline: {preview["saline_ec"]:.2f} dS/m) '
+                f'→ Targeted EC: {preview["target_ec"]:.2f} dS/m '
+                f'→ <b>Saline Water: {preview["saline_pct"]:.2f}% ({preview["saline_volume"]:.2f} L)</b> '
+                f'| <b>Remaining Freshwater: {preview["fresh_pct"]:.2f}% ({preview["fresh_volume"]:.2f} L)</b></div>',
                 unsafe_allow_html=True,
             )
 
-        if st.button("Calculate Water Mixing", type="primary", width="stretch", key="main_calc"):
+        if st.button("Calculate & Save Water Mixing Run", type="primary", width="stretch", key="main_calc"):
             run_calculation()
 
 
@@ -1525,34 +1881,59 @@ if show_results:
         if res.get("is_preview"):
             st.caption("Showing live baseline simulation. Click **Calculate Water Mixing** to commit this run to History.")
 
-        fresh_pct = 100.0 * (1.0 - res["saline_fraction"])
-        saline_pct = 100.0 * res["saline_fraction"]
+        fresh_pct = res["fresh_pct"]
+        saline_pct = res["saline_pct"]
         fresh_ml = res["fresh_volume"] * 1000.0
         saline_ml = res["saline_volume"] * 1000.0
         ece_note = f"Soil ECe ref: {res['crop_limit']:.1f} dS/m" if res["crop_limit"] is not None else "No ECe threshold set"
 
+        # Retrieved Sensor Readings -> Calculated Target EC Pipeline
+        st.markdown(
+            f"""
+            <div class="sensor-grid">
+              <div class="sensor-card" style="--accent: #0284C7;">
+                <div class="kpi-label">Detected Freshwater EC (Sensor)</div>
+                <div class="kpi-value">{res['freshwater_ec']:.2f} dS/m</div>
+                <div class="kpi-sub">Source: {html.escape(res['sensor_source'])}</div>
+              </div>
+              <div class="sensor-card" style="--accent: #D97706;">
+                <div class="kpi-label">Detected Saline Water EC (Sensor)</div>
+                <div class="kpi-value">{res['saline_ec']:.2f} dS/m</div>
+                <div class="kpi-sub">Read at {html.escape(res['sensor_time'])}</div>
+              </div>
+              <div class="sensor-card" style="--accent: #5B21B6;">
+                <div class="kpi-label">Calculated Targeted EC</div>
+                <div class="kpi-value">{res['target_ec']:.2f} dS/m</div>
+                <div class="kpi-sub">{html.escape(res['crop'])} ({html.escape(res['growth_stage'])}) • Est. TDS ~{res['est_tds_ppm']:,.0f} ppm</div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Calculated Blend Percentages & Volumes KPI Grid
         st.markdown(
             f"""
             <div class="kpi-grid">
-              <div class="kpi-card" style="--accent: #0284C7;">
-                <div class="kpi-label">Freshwater Required</div>
-                <div class="kpi-value">{res['fresh_volume']:.2f} L</div>
-                <div class="kpi-sub">{fresh_ml:,.0f} mL • {fresh_pct:.2f}% share</div>
-              </div>
               <div class="kpi-card" style="--accent: #7C3AED;">
-                <div class="kpi-label">Saline Water Required</div>
-                <div class="kpi-value">{res['saline_volume']:.2f} L</div>
-                <div class="kpi-sub">{saline_ml:,.0f} mL • {saline_pct:.2f}% share</div>
+                <div class="kpi-label">Saline Water Percentage</div>
+                <div class="kpi-value">{saline_pct:.2f}%</div>
+                <div class="kpi-sub">{res['saline_volume']:.2f} L ({saline_ml:,.0f} mL)</div>
+              </div>
+              <div class="kpi-card" style="--accent: #0284C7;">
+                <div class="kpi-label">Remaining Freshwater %</div>
+                <div class="kpi-value">{fresh_pct:.2f}%</div>
+                <div class="kpi-sub">{res['fresh_volume']:.2f} L ({fresh_ml:,.0f} mL) • 100% − {saline_pct:.2f}%</div>
               </div>
               <div class="kpi-card" style="--accent: #4C1D95;">
-                <div class="kpi-label">Calculated Final EC</div>
-                <div class="kpi-value">{res['target_ec']:.2f} dS/m</div>
-                <div class="kpi-sub">Est. TDS ~{res['est_tds_ppm']:,.0f} ppm (EC × 640)</div>
+                <div class="kpi-label">Total Irrigation Batch</div>
+                <div class="kpi-value">{res['total_volume']:.1f} L</div>
+                <div class="kpi-sub">Blended to {res['target_ec']:.2f} dS/m</div>
               </div>
               <div class="kpi-card" style="--accent: #10B981;">
-                <div class="kpi-label">Selected Crop</div>
+                <div class="kpi-label">Selected Crop &amp; Stage</div>
                 <div class="kpi-value">{res['crop_icon']} {html.escape(res['crop'])}</div>
-                <div class="kpi-sub">{ece_note}</div>
+                <div class="kpi-sub">{html.escape(res['growth_stage'])} stage • {ece_note}</div>
               </div>
             </div>
             """,
@@ -1571,7 +1952,11 @@ if show_results:
             target_ec_val=res["target_ec"],
             saline_frac=res["saline_fraction"],
         )
-        st.iframe(animation_html, height=535)
+        st.iframe(
+            animation_html,
+            height=535,
+            alt="Live hydraulic mixing and crop irrigation digital twin",
+        )
 
         # Precision EC Spectrum Bar
         spectrum_html = render_ec_spectrum(
@@ -1579,7 +1964,11 @@ if show_results:
             target_ec=res["target_ec"],
             saline_ec=res["saline_ec"],
         )
-        st.iframe(spectrum_html, height=145)
+        st.iframe(
+            spectrum_html,
+            height=145,
+            alt="Precision salinity EC blend spectrum bar",
+        )
 
         # Mixing Ratio & Valve Status
         with st.container(border=True):
@@ -1595,8 +1984,9 @@ if show_results:
                     ratio_str = "100% Saline Water (0 : 1)"
 
                 st.write(
-                    f"**Exact Blend Ratio:** `{ratio_str}` &nbsp;|&nbsp; "
-                    f"**Freshwater:** `{fresh_pct:.2f}%` &nbsp;|&nbsp; **Saline:** `{saline_pct:.2f}%`"
+                    f"**Saline Water:** `{saline_pct:.2f}%` &nbsp;|&nbsp; "
+                    f"**Freshwater (Remaining):** `{fresh_pct:.2f}%` (`100% - {saline_pct:.2f}%`) &nbsp;|&nbsp; "
+                    f"**Ratio:** `{ratio_str}`"
                 )
                 st.markdown(
                     f"""
@@ -1674,14 +2064,15 @@ if show_history:
         if st.session_state.history:
             st.dataframe(
                 st.session_state.history,
-                width="stretch"
+                width="stretch",
+                alt="Water mixing calculation history",
             )
 
             if st.button("Clear History"):
                 st.session_state.history = []
                 st.rerun()
         else:
-            st.info("No calculations performed yet. Click **Calculate Water Mixing** to log a run.")
+            st.info("No calculations performed yet. Click **Calculate & Save Water Mixing Run** to log a run.")
 
 
 # 15. FOOTER
@@ -1692,6 +2083,5 @@ st.caption(
     "They do not account for all soil, ion toxicity, "
     "drainage or crop-specific irrigation constraints."
 )
-from wokwi_sim import render_wokwi_panel
-
-state = render_wokwi_panel(lang="en")  # or "ta"
+ui_lang = "ta" if st.session_state["language"] == "தமிழ்" else "en"
+state = render_wokwi_panel(lang=ui_lang)
