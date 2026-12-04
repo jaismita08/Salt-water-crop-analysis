@@ -1680,3 +1680,6 @@ st.caption(
     "They do not account for all soil, ion toxicity, "
     "drainage or crop-specific irrigation constraints."
 )
+from wokwi_sim import render_wokwi_panel
+
+state = render_wokwi_panel(lang="en")  # or "ta"
