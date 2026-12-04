@@ -11,7 +11,7 @@ from typing import Any
 import requests
 import streamlit as st
 
-DEFAULT_WOKWI_TOPIC = "agroblend-ec-482443763290363905"
+DEFAULT_WOKWI_TOPIC = "agroblend-ec-482454024583211009"
 
 # FAO Irrigation & Drainage Paper No. 29 (Table 4) — Irrigation water ECw (dS/m)
 FAO29_CROPS: dict[str, dict[str, Any]] = {
@@ -513,7 +513,7 @@ def render_wokwi_panel(lang: str = "en", apply_page_theme: bool = False) -> Tele
     with tab_wokwi:
         wokwi_url = st.text_input(
             "Wokwi Project Embed URL",
-            value="https://wokwi.com/projects/482443763290363905?embed=1",
+            value="https://wokwi.com/projects/482454024583211009?embed=1",
             key="wk_embed_url",
         )
         st.markdown('<div class="wk-iframe-wrap">', unsafe_allow_html=True)

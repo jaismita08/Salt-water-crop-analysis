@@ -2441,4 +2441,323 @@ with tab_blend:
 
             if st.session_state.history:
                 st.dataframe(st.session_state.history, use_container_width=True)
+
+# ==========================================================
+# 💧 AGROWATER CALCULATOR
+# Paste this entire section at the END of app.py
+# ==========================================================
+
+import pandas as pd
+
+st.markdown("---")
+
+st.markdown("""
+<h2 style="color:#23834b;">💧 Smart Agricultural Water Calculator</h2>
+<p style="color:gray;">
+Estimate crop water requirements and irrigation costs
+based on your farm conditions.
+</p>
+""", unsafe_allow_html=True)
+
+# Crop water requirement (approximate mm/day)
+crop_database = {
+    "Rice": 6.0,
+    "Wheat": 4.0,
+    "Maize": 5.0,
+    "Tomato": 5.0,
+    "Cotton": 5.5,
+    "Sugarcane": 6.0,
+    "Groundnut": 4.5,
+    "Pulses": 3.5,
+    "Vegetables": 4.5,
+    "Millets": 3.5
+}
+
+growth_database = {
+    "Seed / Initial": 0.70,
+    "Vegetative": 1.00,
+    "Flowering": 1.20,
+    "Fruiting": 1.15,
+    "Maturity": 0.80
+}
+
+season_database = {
+    "Summer": 1.10,
+    "Winter": 0.90,
+    "Monsoon": 0.95,
+    "Spring": 1.00
+}
+
+irrigation_database = {
+    "Drip Irrigation": 0.90,
+    "Sprinkler Irrigation": 0.80,
+    "Flood Irrigation": 0.60,
+    "Furrow Irrigation": 0.70
+}
+
+# Input section
+st.markdown("### 🌾 Farm Details")
+
+water_col1, water_col2 = st.columns(2)
+
+with water_col1:
+
+    farm_area = st.number_input(
+        "Land Area (Acres)",
+        min_value=0.01,
+        value=1.0,
+        step=0.5,
+        key="water_farm_area"
+    )
+
+    selected_crop = st.selectbox(
+        "Select Crop",
+        list(crop_database.keys()),
+        key="water_selected_crop"
+    )
+
+    selected_stage = st.selectbox(
+        "Crop Growth Stage",
+        list(growth_database.keys()),
+        key="water_selected_stage"
+    )
+
+    selected_season = st.selectbox(
+        "Crop Season",
+        list(season_database.keys()),
+        key="water_selected_season"
+    )
+
+with water_col2:
+
+    farm_temperature = st.number_input(
+        "Temperature (°C)",
+        min_value=-5.0,
+        max_value=60.0,
+        value=28.0,
+        key="water_temperature"
+    )
+
+    effective_rainfall = st.number_input(
+        "Effective Rainfall (mm/day)",
+        min_value=0.0,
+        value=0.0,
+        key="water_rainfall"
+    )
+
+    irrigation_type = st.selectbox(
+        "Irrigation Method",
+        list(irrigation_database.keys()),
+        key="water_irrigation_type"
+    )
+
+    calculation_days = st.number_input(
+        "Calculation Period (Days)",
+        min_value=1,
+        max_value=365,
+        value=30,
+        key="water_calculation_days"
+    )
+
+st.markdown("### 💰 Water Cost")
+
+water_price = st.number_input(
+    "Cost per 1,000 Litres (₹)",
+    min_value=0.0,
+    value=10.0,
+    step=1.0,
+    key="water_price"
+)
+
+# Calculation button
+if st.button("💧 Calculate Water Requirement", key="calculate_water_btn"):
+
+    # Temperature adjustment
+    if farm_temperature < 15:
+        temp_factor = 0.80
+    elif farm_temperature < 20:
+        temp_factor = 0.90
+    elif farm_temperature <= 30:
+        temp_factor = 1.00
+    elif farm_temperature <= 35:
+        temp_factor = 1.10
+    else:
+        temp_factor = 1.20
+
+    # Get adjustment factors
+    base_demand = crop_database[selected_crop]
+    stage_factor = growth_database[selected_stage]
+    season_factor = season_database[selected_season]
+    efficiency = irrigation_database[irrigation_type]
+
+    # Calculate crop water demand
+    crop_demand = (
+        base_demand *
+        stage_factor *
+        season_factor *
+        temp_factor
+    )
+
+    # Rainfall adjustment
+    net_demand = max(
+        0,
+        crop_demand - effective_rainfall
+    )
+
+    # Irrigation water after efficiency losses
+    gross_demand = net_demand / efficiency
+
+    # Convert mm into litres
+    daily_water = gross_demand * farm_area * 4046.86
+
+    total_water = daily_water * calculation_days
+
+    daily_cost = (daily_water / 1000) * water_price
+
+    total_cost = (total_water / 1000) * water_price
+
+    # Save results in session state
+    st.session_state["water_results"] = {
+        "daily_water": daily_water,
+        "total_water": total_water,
+        "daily_cost": daily_cost,
+        "total_cost": total_cost,
+        "gross_demand": gross_demand,
+        "crop_demand": crop_demand,
+        "efficiency": efficiency
+    }
+
+# Display results
+if "water_results" in st.session_state:
+
+    results = st.session_state["water_results"]
+
+    st.markdown("---")
+    st.markdown("### 📊 Water Requirement Results")
+
+    metric1, metric2, metric3 = st.columns(3)
+
+    metric1.metric(
+        "Daily Water",
+        f"{results['daily_water']:,.0f} L"
+    )
+
+    metric2.metric(
+        f"Water for {calculation_days} Days",
+        f"{results['total_water']:,.0f} L"
+    )
+
+    metric3.metric(
+        "Estimated Total Cost",
+        f"₹{results['total_cost']:,.2f}"
+    )
+
+    st.markdown("### 🌱 Calculation Breakdown")
+
+    detail1, detail2 = st.columns(2)
+
+    with detail1:
+        st.info(f"""
+        **Selected Crop:** {selected_crop}
+
+        **Growth Stage:** {selected_stage}
+
+        **Season:** {selected_season}
+
+        **Temperature:** {farm_temperature} °C
+
+        **Land Area:** {farm_area} acres
+        """)
+
+    with detail2:
+        st.success(f"""
+        **Crop Water Demand:** {results['crop_demand']:.2f} mm/day
+
+        **Gross Irrigation Demand:** {results['gross_demand']:.2f} mm/day
+
+        **Irrigation Efficiency:** {results['efficiency'] * 100:.0f}%
+
+        **Daily Cost:** ₹{results['daily_cost']:,.2f}
+
+        **Total Cost:** ₹{results['total_cost']:,.2f}
+        """)
+
+    # Water usage chart
+    st.markdown("### 📈 Water Usage Forecast")
+
+    water_chart = pd.DataFrame({
+        "Period": ["Daily", "Weekly", "15 Days", "Monthly"],
+        "Water (Litres)": [
+            results["daily_water"],
+            results["daily_water"] * 7,
+            results["daily_water"] * 15,
+            results["daily_water"] * 30
+        ]
+    })
+
+    st.bar_chart(
+        water_chart.set_index("Period")
+    )
+
+    # Cost chart
+    st.markdown("### 💰 Irrigation Cost Forecast")
+
+    cost_chart = pd.DataFrame({
+        "Period": ["Daily", "Weekly", "15 Days", "Monthly"],
+        "Cost (₹)": [
+            results["daily_cost"],
+            results["daily_cost"] * 7,
+            results["daily_cost"] * 15,
+            results["daily_cost"] * 30
+        ]
+    })
+
+    st.bar_chart(
+        cost_chart.set_index("Period")
+    )
+
+    # Download report
+    report = pd.DataFrame({
+        "Parameter": [
+            "Crop",
+            "Land Area (Acres)",
+            "Growth Stage",
+            "Season",
+            "Temperature",
+            "Irrigation Method",
+            "Daily Water (Litres)",
+            "Total Water (Litres)",
+            "Daily Cost (INR)",
+            "Total Cost (INR)"
+        ],
+        "Value": [
+            selected_crop,
+            farm_area,
+            selected_stage,
+            selected_season,
+            farm_temperature,
+            irrigation_type,
+            round(results["daily_water"], 2),
+            round(results["total_water"], 2),
+            round(results["daily_cost"], 2),
+            round(results["total_cost"], 2)
+        ]
+    })
+
+    st.download_button(
+        "⬇️ Download Water Requirement Report",
+        data=report.to_csv(index=False).encode("utf-8"),
+        file_name="agrowater_report.csv",
+        mime="text/csv",
+        key="download_water_report"
+    )
+
+    st.caption(
+        "Note: These are approximate planning estimates. "
+        "Actual requirements depend on soil, local weather, "
+        "crop variety and field conditions. The simplified "
+        "temperature and seasonal factors should be calibrated "
+        "with local agricultural data before real-world use."
+    )
+
     
