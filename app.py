@@ -4,6 +4,7 @@
 
 # 1. IMPORT ALL REQUIRED MODULES
 import html
+import random
 from datetime import datetime
 import streamlit as st
 from wokwi_sim import (
@@ -2082,6 +2083,5 @@ st.caption(
     "They do not account for all soil, ion toxicity, "
     "drainage or crop-specific irrigation constraints."
 )
-from wokwi_sim import render_wokwi_panel
-
-state = render_wokwi_panel(lang="en")  # or "ta"
+ui_lang = "ta" if st.session_state["language"] == "தமிழ்" else "en"
+state = render_wokwi_panel(lang=ui_lang)
