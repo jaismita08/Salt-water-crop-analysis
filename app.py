@@ -15,124 +15,244 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 3. AESTHETIC DASHBOARD & SIDEBAR CSS
+# 3. LIGHT LAVENDER & WHITE SCIENTIFIC DASHBOARD CSS
 st.markdown("""
 <style>
-/* App Canvas */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1E1B4B;
+}
+
+/* Soft Lavender App Canvas */
 [data-testid="stAppViewContainer"] {
-    background: linear-gradient(180deg, #f0f6fb 0%, #f8fafc 45%, #eef4f9 100%);
+    background: linear-gradient(180deg, #F5F2FC 0%, #FAF8FF 48%, #F2ECFB 100%);
 }
 
 [data-testid="stHeader"] {
-    background: rgba(240, 246, 251, 0.75);
-    backdrop-filter: blur(8px);
+    background: rgba(245, 242, 252, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(196, 181, 253, 0.35);
 }
 
-/* Sidebar Styling */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+    max-width: 1280px;
+}
+
+/* Frosted Lavender-White Sidebar */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0b1628 0%, #0f1e36 100%);
-    border-right: 1px solid #1e3354;
+    background: linear-gradient(180deg, #F3EEFC 0%, #FAF8FF 100%);
+    border-right: 1px solid #DFD5F5;
 }
 
 [data-testid="stSidebar"] * {
-    color: #e2e8f0;
+    color: #1E1B4B;
 }
 
 [data-testid="stSidebar"] .stSelectbox label,
 [data-testid="stSidebar"] .stNumberInput label,
 [data-testid="stSidebar"] .stRadio label {
-    color: #cbd5e1 !important;
+    color: #3B2F63 !important;
     font-weight: 600;
+    font-size: 0.86rem;
 }
 
 [data-testid="stSidebar"] input,
 [data-testid="stSidebar"] [data-baseweb="select"] > div {
-    background-color: #162640 !important;
-    border-color: #2c4670 !important;
-    color: #f8fafc !important;
+    background-color: #FFFFFF !important;
+    border-color: #D8CCF2 !important;
+    color: #1E1B4B !important;
+    border-radius: 10px !important;
 }
 
-/* Hero Banner */
+[data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within,
+[data-testid="stSidebar"] input:focus {
+    border-color: #6D28D9 !important;
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.14) !important;
+}
+
+/* Sidebar Brand Strip */
+.sb-brand {
+    background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(76, 29, 149, 0.18);
+}
+
+.sb-brand-title {
+    color: #FFFFFF !important;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.sb-brand-sub {
+    color: #DDD6FE !important;
+    font-size: 0.74rem;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+/* Primary & Secondary Buttons */
+button[kind="primary"] {
+    background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%) !important;
+    border: 1px solid #5B21B6 !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border-radius: 11px !important;
+    padding: 0.55rem 1.1rem !important;
+    box-shadow: 0 6px 18px rgba(91, 33, 182, 0.22) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+button[kind="primary"]:hover {
+    background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 24px rgba(109, 40, 217, 0.28) !important;
+}
+
+button[kind="secondary"] {
+    background: #FFFFFF !important;
+    border: 1px solid #D8CCF2 !important;
+    color: #4C1D95 !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+}
+
+button[kind="secondary"]:hover {
+    background: #F5F2FC !important;
+    border-color: #8B5CF6 !important;
+}
+
+/* Luminous White & Lavender Hero Header */
 .hero-banner {
-    background: linear-gradient(135deg, #091526 0%, #0d2b45 55%, #0f4c5c 100%);
-    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F7F3FF 60%, #EFE8FF 100%);
+    border: 1px solid #DFD5F6;
+    border-left: 6px solid #5B21B6;
     border-radius: 18px;
-    padding: 22px 26px;
-    color: #f8fafc;
-    box-shadow: 0 12px 30px rgba(9, 21, 38, 0.16);
+    padding: 24px 28px;
+    color: #1E1B4B;
+    box-shadow: 0 10px 30px rgba(76, 29, 149, 0.07);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.hero-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #6D28D9;
+    margin-bottom: 5px;
 }
 
 .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.8rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0 0 4px 0;
-    color: #ffffff;
+    letter-spacing: -0.025em;
+    margin: 0 0 5px 0;
+    color: #2E1065;
 }
 
 .hero-sub {
     font-size: 0.92rem;
-    color: #bae6fd;
+    color: #52487A;
     margin: 0;
+    font-weight: 500;
 }
 
 .hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    background: rgba(16, 185, 129, 0.16);
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    color: #6ee7b7;
+    background: #FFFFFF;
+    border: 1px solid #C4B5FD;
+    color: #4C1D95;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.08);
 }
 
 .hero-badge-dot {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 8px #34d399;
+    background: #10B981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }
 
-/* Section Headers */
+/* Section Pills & Headings */
 .sec-pill {
     display: inline-block;
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    background: #e0f2fe;
-    color: #0369a1;
-    margin-bottom: 4px;
+    background: #EDE9FE;
+    color: #5B21B6;
+    margin-bottom: 6px;
 }
 
-/* Bordered Containers */
+h2, h3 {
+    color: #2E1065 !important;
+    letter-spacing: -0.015em;
+}
+
+/* Elegant White Card Containers */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: #ffffff;
-    border: 1px solid #dbe6f0 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    background-color: #FFFFFF;
+    border: 1px solid #E4DCF5 !important;
+    border-radius: 18px !important;
+    padding: 6px 8px;
+    box-shadow: 0 8px 26px rgba(76, 29, 149, 0.045);
+}
+
+/* Main Inputs */
+[data-testid="stAppViewContainer"] input,
+[data-testid="stAppViewContainer"] [data-baseweb="select"] > div {
+    background-color: #FCFAFF !important;
+    border-color: #DDD2F4 !important;
+    border-radius: 10px !important;
+    color: #1E1B4B !important;
+}
+
+[data-testid="stAppViewContainer"] input:focus,
+[data-testid="stAppViewContainer"] [data-baseweb="select"] > div:focus-within {
+    border-color: #6D28D9 !important;
+    box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.12) !important;
+}
+
+/* Native st.metric Cards */
+div[data-testid="stMetric"] {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%);
+    border: 1px solid #E4DCF5;
+    border-left: 4px solid #6D28D9;
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 14px rgba(76, 29, 149, 0.04);
 }
 
 /* Custom KPI Cards */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin: 8px 0 14px 0;
+    gap: 16px;
+    margin: 10px 0 18px 0;
 }
 
 @media (max-width: 900px) {
@@ -140,58 +260,68 @@ st.markdown("""
 }
 
 .kpi-card {
-    background: #ffffff;
-    border: 1px solid #dbe6f0;
-    border-top: 4px solid var(--accent, #0ea5e9);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    background: #FFFFFF;
+    border: 1px solid #E4DCF5;
+    border-top: 4px solid var(--accent, #6D28D9);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 8px 22px rgba(76, 29, 149, 0.05);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(76, 29, 149, 0.09);
 }
 
 .kpi-label {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #64748b;
-    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+    color: #6E6594;
+    margin-bottom: 6px;
 }
 
 .kpi-value {
-    font-size: 1.55rem;
+    font-size: 1.58rem;
     font-weight: 800;
-    color: #0f172a;
+    color: #2E1065;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
 }
 
 .kpi-sub {
     font-size: 0.8rem;
-    color: #475569;
-    margin-top: 5px;
+    color: #52487A;
+    margin-top: 6px;
     font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 /* Live Validation Strip */
 .blend-strip-ok {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
-    border-radius: 10px;
-    padding: 9px 14px;
+    background: #F5F2FC;
+    border: 1px solid #D8CCF5;
+    border-left: 4px solid #10B981;
+    color: #2E1065;
+    border-radius: 11px;
+    padding: 10px 15px;
     font-size: 0.86rem;
     font-weight: 600;
-    margin: 6px 0 10px 0;
+    margin: 8px 0 12px 0;
 }
 
 .blend-strip-warn {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-    border-radius: 10px;
-    padding: 9px 14px;
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    border-left: 4px solid #E11D48;
+    color: #881337;
+    border-radius: 11px;
+    padding: 10px 15px;
     font-size: 0.86rem;
     font-weight: 600;
-    margin: 6px 0 10px 0;
+    margin: 8px 0 12px 0;
 }
 
 /* Sidebar Navigation Links */
@@ -199,36 +329,41 @@ st.markdown("""
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 11px;
-    margin: 4px 0;
-    border-radius: 9px;
+    padding: 8px 12px;
+    margin: 5px 0;
+    border-radius: 10px;
     text-decoration: none;
-    color: #e2e8f0 !important;
-    font-size: 0.86rem;
-    font-weight: 500;
-    background: rgba(30, 41, 59, 0.55);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #2E1065 !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #FFFFFF;
+    border: 1px solid #E4DCF5;
+    box-shadow: 0 2px 6px rgba(76, 29, 149, 0.03);
     transition: all 0.16s ease;
 }
 
 .nav-links a:hover {
-    background: rgba(14, 165, 233, 0.22);
-    border-color: #38bdf8;
-    transform: translateX(2px);
+    background: #EDE9FE;
+    border-color: #7C3AED;
+    color: #4C1D95 !important;
+    transform: translateX(3px);
 }
 
 .sb-summary-card {
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 0.83rem;
-    line-height: 1.65;
-    color: #cbd5e1;
+    background: #FFFFFF;
+    border: 1px solid #DFD5F5;
+    border-top: 3px solid #6D28D9;
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #47406B;
+    box-shadow: 0 4px 14px rgba(76, 29, 149, 0.05);
 }
 
 .sb-summary-card strong {
-    color: #7dd3fc;
+    color: #4C1D95;
+    font-size: 0.85rem;
 }
 
 /* Precision Ratio Bar */
@@ -236,21 +371,21 @@ st.markdown("""
     width: 100%;
     height: 16px;
     border-radius: 999px;
-    background: #e2e8f0;
+    background: #EDE9FE;
     overflow: hidden;
     display: flex;
-    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.15);
+    box-shadow: inset 0 1px 3px rgba(76, 29, 149, 0.12);
     margin: 8px 0 10px 0;
 }
 
 .ratio-fresh {
-    background: linear-gradient(90deg, #0284c7, #38bdf8);
+    background: linear-gradient(90deg, #0284C7, #38BDF8);
     height: 100%;
     transition: width 0.35s ease;
 }
 
 .ratio-saline {
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    background: linear-gradient(90deg, #7C3AED, #A855F7);
     height: 100%;
     transition: width 0.35s ease;
 }
@@ -258,31 +393,31 @@ st.markdown("""
 /* Valve Cards */
 .valve-card {
     border-radius: 12px;
-    padding: 11px 14px;
-    margin-bottom: 8px;
+    padding: 12px 15px;
+    margin-bottom: 9px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
 }
 
 .valve-open-fresh {
-    background: #ecfdf5;
-    border: 1px solid #6ee7b7;
-    color: #065f46;
+    background: #F0FDF9;
+    border: 1px solid #99F6E4;
+    color: #0F766E;
 }
 
 .valve-open-saline {
-    background: #fffbeb;
-    border: 1px solid #fcd34d;
-    color: #92400e;
+    background: #F5F2FC;
+    border: 1px solid #C4B5FD;
+    color: #5B21B6;
 }
 
 .valve-closed {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #475569;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -424,30 +559,33 @@ def render_ec_spectrum(fresh_ec: float, target_ec: float, saline_ec: float) -> s
     <head>
     <meta charset="utf-8" />
     <style>
-      * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+      * {{ box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
       body {{ margin: 0; padding: 0; background: transparent; }}
       .spec-card {{
-        background: linear-gradient(135deg, #0b1628 0%, #12233f 100%);
-        border: 1px solid #243b61;
-        border-radius: 14px;
-        padding: 12px 16px;
-        color: #e2e8f0;
+        background: #FFFFFF;
+        border: 1px solid #E4DCF5;
+        border-radius: 16px;
+        padding: 14px 18px;
+        color: #1E1B4B;
+        box-shadow: 0 8px 24px rgba(76, 29, 149, 0.05);
       }}
       .spec-head {{
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-size: 12px;
-        font-weight: 700;
-        color: #93c5fd;
+        font-weight: 800;
+        color: #4C1D95;
         letter-spacing: 0.04em;
         text-transform: uppercase;
         margin-bottom: 6px;
+        flex-wrap: wrap;
+        gap: 6px;
       }}
       .spec-note {{
         font-size: 11px;
         font-weight: 500;
-        color: #94a3b8;
+        color: #6E6594;
         text-transform: none;
         letter-spacing: 0;
       }}
@@ -462,32 +600,32 @@ def render_ec_spectrum(fresh_ec: float, target_ec: float, saline_ec: float) -> s
         </div>
         <svg viewBox="0 0 760 88" xmlns="http://www.w3.org/2000/svg">
           <!-- Zones -->
-          <rect x="24" y="34" width="{w_low:.1f}" height="14" rx="4" fill="#10b981" opacity="0.85"/>
-          <rect x="{24 + w_low:.1f}" y="34" width="{w_mod:.1f}" height="14" fill="#f59e0b" opacity="0.85"/>
-          <rect x="{24 + w_low + w_mod:.1f}" y="34" width="{w_high:.1f}" height="14" rx="4" fill="#ef4444" opacity="0.82"/>
+          <rect x="24" y="34" width="{w_low:.1f}" height="14" rx="5" fill="#10B981" opacity="0.82"/>
+          <rect x="{24 + w_low:.1f}" y="34" width="{w_mod:.1f}" height="14" fill="#F59E0B" opacity="0.82"/>
+          <rect x="{24 + w_low + w_mod:.1f}" y="34" width="{w_high:.1f}" height="14" rx="5" fill="#E11D48" opacity="0.78"/>
 
           <!-- Active Blend Window -->
-          <rect x="{fx:.1f}" y="32" width="{max(2.0, sx - fx):.1f}" height="18" rx="4" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="{fx:.1f}" y="31" width="{max(2.0, sx - fx):.1f}" height="20" rx="5" fill="rgba(109,40,217,0.08)" stroke="#4C1D95" stroke-width="1.6" stroke-dasharray="4 3"/>
 
           <!-- Fresh Marker -->
-          <line x1="{fx:.1f}" y1="26" x2="{fx:.1f}" y2="54" stroke="#38bdf8" stroke-width="2.5"/>
-          <circle cx="{fx:.1f}" cy="41" r="4.5" fill="#38bdf8"/>
-          <text x="{fx:.1f}" y="19" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">Fresh {fresh_ec:.2f}</text>
+          <line x1="{fx:.1f}" y1="25" x2="{fx:.1f}" y2="55" stroke="#0284C7" stroke-width="2.5"/>
+          <circle cx="{fx:.1f}" cy="41" r="4.5" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="{fx:.1f}" y="18" text-anchor="middle" fill="#0369A1" font-size="10.5" font-weight="700">Fresh {fresh_ec:.2f}</text>
 
           <!-- Target Marker -->
-          <line x1="{tx:.1f}" y1="22" x2="{tx:.1f}" y2="60" stroke="#2dd4bf" stroke-width="3"/>
-          <polygon points="{tx - 5:.1f},24 {tx + 5:.1f},24 {tx:.1f},31" fill="#2dd4bf"/>
-          <text x="{tx:.1f}" y="74" text-anchor="middle" fill="#5eead4" font-size="11.5" font-weight="800">Target {target_ec:.2f} dS/m</text>
+          <line x1="{tx:.1f}" y1="21" x2="{tx:.1f}" y2="61" stroke="#5B21B6" stroke-width="3"/>
+          <polygon points="{tx - 5:.1f},23 {tx + 5:.1f},23 {tx:.1f},30" fill="#5B21B6"/>
+          <text x="{tx:.1f}" y="76" text-anchor="middle" fill="#4C1D95" font-size="11.5" font-weight="800">Target {target_ec:.2f} dS/m</text>
 
           <!-- Saline Marker -->
-          <line x1="{sx:.1f}" y1="26" x2="{sx:.1f}" y2="54" stroke="#fbbf24" stroke-width="2.5"/>
-          <circle cx="{sx:.1f}" cy="41" r="4.5" fill="#fbbf24"/>
-          <text x="{sx:.1f}" y="19" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">Saline {saline_ec:.2f}</text>
+          <line x1="{sx:.1f}" y1="25" x2="{sx:.1f}" y2="55" stroke="#D97706" stroke-width="2.5"/>
+          <circle cx="{sx:.1f}" cy="41" r="4.5" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="{sx:.1f}" y="18" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="700">Saline {saline_ec:.2f}</text>
 
           <!-- Zone Labels -->
-          <text x="24" y="74" text-anchor="start" fill="#6ee7b7" font-size="9.5">Low (&lt;0.7)</text>
-          <text x="{24 + w_low + w_mod / 2:.1f}" y="60" text-anchor="middle" fill="#fcd34d" font-size="9.5">Moderate (0.7–3.0)</text>
-          <text x="736" y="74" text-anchor="end" fill="#fca5a5" font-size="9.5">High (&gt;3.0 dS/m)</text>
+          <text x="24" y="76" text-anchor="start" fill="#047857" font-size="9.5" font-weight="600">Low (&lt;0.7)</text>
+          <text x="{24 + w_low + w_mod / 2:.1f}" y="61" text-anchor="middle" fill="#B45309" font-size="9.5" font-weight="600">Moderate (0.7–3.0)</text>
+          <text x="736" y="76" text-anchor="end" fill="#BE123C" font-size="9.5" font-weight="600">High (&gt;3.0 dS/m)</text>
         </svg>
       </div>
     </body>
@@ -557,12 +695,12 @@ def render_irrigation_animation(
       body { margin: 0; padding: 0; background: transparent; }
 
       .scada-wrap {
-        background: radial-gradient(circle at 50% 0%, #15294a 0%, #0a1324 72%);
-        border: 1px solid #264066;
+        background: linear-gradient(180deg, #FFFFFF 0%, #F9F6FF 100%);
+        border: 1px solid #DFD5F5;
         border-radius: 18px;
         padding: 16px 18px 14px 18px;
-        color: #e2e8f0;
-        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.28);
+        color: #1E1B4B;
+        box-shadow: 0 10px 28px rgba(76, 29, 149, 0.06);
       }
 
       .scada-header {
@@ -578,19 +716,19 @@ def render_irrigation_animation(
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 800;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #7dd3fc;
+        color: #4C1D95;
       }
 
       .live-dot {
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background: #22c55e;
-        box-shadow: 0 0 12px #22c55e;
+        background: #10B981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
         animation: livePulse 1.4s ease-in-out infinite;
       }
 
@@ -601,9 +739,9 @@ def render_irrigation_animation(
       }
 
       .speed-btn {
-        background: rgba(30, 41, 59, 0.9);
-        color: #cbd5e1;
-        border: 1px solid #334155;
+        background: #F5F2FC;
+        color: #4C1D95;
+        border: 1px solid #D8CCF2;
         border-radius: 8px;
         padding: 5px 11px;
         font-size: 12px;
@@ -612,12 +750,12 @@ def render_irrigation_animation(
         transition: all 0.15s ease;
       }
 
-      .speed-btn:hover { background: #27364f; color: #ffffff; border-color: #64748b; }
+      .speed-btn:hover { background: #EDE9FE; color: #2E1065; border-color: #8B5CF6; }
       .speed-btn.active {
-        background: linear-gradient(135deg, #0284c7, #0ea5e9);
-        border-color: #7dd3fc;
-        color: #ffffff;
-        box-shadow: 0 0 12px rgba(14, 165, 233, 0.35);
+        background: linear-gradient(135deg, #4C1D95, #6D28D9);
+        border-color: #5B21B6;
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22);
       }
 
       svg.diagram {
@@ -635,16 +773,16 @@ def render_irrigation_animation(
         animation: dashMove var(--pipe-dur, 1s) linear infinite;
       }
 
-      .fresh-flow { stroke: #38bdf8; --pipe-dur: __FRESH_DUR__; }
-      .saline-flow { stroke: #fbbf24; --pipe-dur: __SALINE_DUR__; }
-      .outlet-flow { stroke: #2dd4bf; --pipe-dur: 0.85s; }
+      .fresh-flow { stroke: #0EA5E9; --pipe-dur: __FRESH_DUR__; }
+      .saline-flow { stroke: #F59E0B; --pipe-dur: __SALINE_DUR__; }
+      .outlet-flow { stroke: #6D28D9; --pipe-dur: 0.85s; }
 
       .pipe-closed {
         fill: none;
-        stroke: #475569;
+        stroke: #CBD5E1;
         stroke-width: 5;
         stroke-dasharray: 4 6;
-        opacity: 0.45;
+        opacity: 0.7;
       }
 
       /* Motion Path Fluid Beads */
@@ -819,24 +957,24 @@ def render_irrigation_animation(
         <svg class="diagram" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E9E2FA" stroke-width="0.9"/>
             </pattern>
 
             <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.16)"/>
-              <stop offset="28%" stop-color="rgba(255,255,255,0.03)"/>
+              <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
+              <stop offset="28%" stop-color="rgba(255,255,255,0.08)"/>
               <stop offset="85%" stop-color="rgba(255,255,255,0.0)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0.10)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.22)"/>
             </linearGradient>
 
             <linearGradient id="freshGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#0284c7"/>
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#0284C7"/>
             </linearGradient>
 
             <linearGradient id="salineGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fbbf24"/>
-              <stop offset="100%" stop-color="#b45309"/>
+              <stop offset="0%" stop-color="#FBBF24"/>
+              <stop offset="100%" stop-color="#D97706"/>
             </linearGradient>
 
             <linearGradient id="mixGrad" x1="0" y1="0" x2="0" y2="1">
@@ -845,7 +983,7 @@ def render_irrigation_animation(
             </linearGradient>
 
             <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feGaussianBlur stdDeviation="2" result="blur"/>
               <feMerge>
                 <feMergeNode in="blur"/>
                 <feMergeNode in="SourceGraphic"/>
@@ -865,122 +1003,122 @@ def render_irrigation_animation(
             </clipPath>
           </defs>
 
-          <rect x="0" y="0" width="960" height="430" rx="12" fill="url(#grid)" opacity="0.6"/>
+          <rect x="0" y="0" width="960" height="430" rx="12" fill="#FAF8FF"/>
+          <rect x="0" y="0" width="960" height="430" rx="12" fill="url(#grid)" opacity="0.85"/>
 
           <!-- FRESHWATER SOURCE TANK -->
-          <text x="110" y="34" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">FRESHWATER TANK</text>
-          <rect x="35" y="48" width="150" height="124" rx="10" fill="#0b1426" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="110" y="34" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="800">FRESHWATER TANK</text>
+          <rect x="35" y="48" width="150" height="124" rx="10" fill="#F2EEFB" stroke="#0284C7" stroke-width="2.5"/>
           <g clip-path="url(#freshTankClip)">
             <rect x="35" y="__FRESH_FILL_Y__" width="150" height="130" fill="url(#freshGrad)" opacity="0.9"/>
-            <path class="tank-wave" d="M 35 __FRESH_FILL_Y__ Q 52.5 __FRESH_WAVE_HI__ 70 __FRESH_FILL_Y__ T 105 __FRESH_FILL_Y__ T 140 __FRESH_FILL_Y__ T 175 __FRESH_FILL_Y__ T 210 __FRESH_FILL_Y__ T 245 __FRESH_FILL_Y__ L 245 180 L 35 180 Z" fill="#bae6fd" opacity="0.38"/>
+            <path class="tank-wave" d="M 35 __FRESH_FILL_Y__ Q 52.5 __FRESH_WAVE_HI__ 70 __FRESH_FILL_Y__ T 105 __FRESH_FILL_Y__ T 140 __FRESH_FILL_Y__ T 175 __FRESH_FILL_Y__ T 210 __FRESH_FILL_Y__ T 245 __FRESH_FILL_Y__ L 245 180 L 35 180 Z" fill="#E0F2FE" opacity="0.52"/>
             <rect x="35" y="48" width="150" height="124" fill="url(#glassSheen)"/>
           </g>
-          <!-- Graduation ticks -->
-          <line x1="40" y1="80" x2="50" y2="80" stroke="#7dd3fc" stroke-width="1" opacity="0.6"/>
-          <line x1="40" y1="110" x2="54" y2="110" stroke="#7dd3fc" stroke-width="1" opacity="0.6"/>
-          <line x1="40" y1="140" x2="50" y2="140" stroke="#7dd3fc" stroke-width="1" opacity="0.6"/>
-          <rect x="50" y="138" width="120" height="24" rx="6" fill="rgba(11,20,38,0.86)" stroke="#1e3a5f" stroke-width="1"/>
-          <text x="110" y="154" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">__FRESH_VOL__ L (__FRESH_PCT__%)</text>
-          <text x="110" y="191" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">EC: __FRESH_EC__ dS/m</text>
+          <line x1="40" y1="80" x2="50" y2="80" stroke="#0369A1" stroke-width="1.2" opacity="0.55"/>
+          <line x1="40" y1="110" x2="54" y2="110" stroke="#0369A1" stroke-width="1.2" opacity="0.55"/>
+          <line x1="40" y1="140" x2="50" y2="140" stroke="#0369A1" stroke-width="1.2" opacity="0.55"/>
+          <rect x="48" y="138" width="124" height="24" rx="6" fill="rgba(30, 27, 75, 0.88)"/>
+          <text x="110" y="154" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">__FRESH_VOL__ L (__FRESH_PCT__%)</text>
+          <text x="110" y="191" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="700">EC: __FRESH_EC__ dS/m</text>
 
           <!-- SALINE SOURCE TANK -->
-          <text x="110" y="244" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="800">SALINE WATER TANK</text>
-          <rect x="35" y="258" width="150" height="124" rx="10" fill="#0b1426" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="110" y="244" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">SALINE WATER TANK</text>
+          <rect x="35" y="258" width="150" height="124" rx="10" fill="#F2EEFB" stroke="#D97706" stroke-width="2.5"/>
           <g clip-path="url(#salineTankClip)">
             <rect x="35" y="__SALINE_FILL_Y__" width="150" height="130" fill="url(#salineGrad)" opacity="0.88"/>
-            <path class="tank-wave" d="M 35 __SALINE_FILL_Y__ Q 52.5 __SALINE_WAVE_HI__ 70 __SALINE_FILL_Y__ T 105 __SALINE_FILL_Y__ T 140 __SALINE_FILL_Y__ T 175 __SALINE_FILL_Y__ T 210 __SALINE_FILL_Y__ T 245 __SALINE_FILL_Y__ L 245 390 L 35 390 Z" fill="#fef3c7" opacity="0.35"/>
+            <path class="tank-wave" d="M 35 __SALINE_FILL_Y__ Q 52.5 __SALINE_WAVE_HI__ 70 __SALINE_FILL_Y__ T 105 __SALINE_FILL_Y__ T 140 __SALINE_FILL_Y__ T 175 __SALINE_FILL_Y__ T 210 __SALINE_FILL_Y__ T 245 __SALINE_FILL_Y__ L 245 390 L 35 390 Z" fill="#FEF3C7" opacity="0.5"/>
             <rect x="35" y="258" width="150" height="124" fill="url(#glassSheen)"/>
           </g>
-          <line x1="40" y1="290" x2="50" y2="290" stroke="#fcd34d" stroke-width="1" opacity="0.6"/>
-          <line x1="40" y1="320" x2="54" y2="320" stroke="#fcd34d" stroke-width="1" opacity="0.6"/>
-          <line x1="40" y1="350" x2="50" y2="350" stroke="#fcd34d" stroke-width="1" opacity="0.6"/>
-          <rect x="50" y="348" width="120" height="24" rx="6" fill="rgba(11,20,38,0.86)" stroke="#78350f" stroke-width="1"/>
-          <text x="110" y="364" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">__SALINE_VOL__ L (__SALINE_PCT__%)</text>
-          <text x="110" y="401" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="600">EC: __SALINE_EC__ dS/m</text>
+          <line x1="40" y1="290" x2="50" y2="290" stroke="#B45309" stroke-width="1.2" opacity="0.55"/>
+          <line x1="40" y1="320" x2="54" y2="320" stroke="#B45309" stroke-width="1.2" opacity="0.55"/>
+          <line x1="40" y1="350" x2="50" y2="350" stroke="#B45309" stroke-width="1.2" opacity="0.55"/>
+          <rect x="48" y="348" width="124" height="24" rx="6" fill="rgba(30, 27, 75, 0.88)"/>
+          <text x="110" y="364" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">__SALINE_VOL__ L (__SALINE_PCT__%)</text>
+          <text x="110" y="401" text-anchor="middle" fill="#B45309" font-size="11" font-weight="700">EC: __SALINE_EC__ dS/m</text>
 
           <!-- PIPELINES & VALVES -->
-          <path d="M 185 110 L 315 110 L 315 178 L 395 178" fill="none" stroke="#1e293b" stroke-width="15" stroke-linejoin="round"/>
+          <path d="M 185 110 L 315 110 L 315 178 L 395 178" fill="none" stroke="#DDD4F4" stroke-width="15" stroke-linejoin="round"/>
           <path d="M 185 110 L 315 110 L 315 178 L 395 178" class="__FRESH_PIPE_CLS__" stroke-linejoin="round"/>
 
-          <path d="M 185 320 L 315 320 L 315 252 L 395 252" fill="none" stroke="#1e293b" stroke-width="15" stroke-linejoin="round"/>
+          <path d="M 185 320 L 315 320 L 315 252 L 395 252" fill="none" stroke="#DDD4F4" stroke-width="15" stroke-linejoin="round"/>
           <path d="M 185 320 L 315 320 L 315 252 L 395 252" class="__SALINE_PIPE_CLS__" stroke-linejoin="round"/>
 
           <!-- Moving Fluid Beads on Inlet Pipes -->
           <g style="__FRESH_BEAD_STYLE__" filter="url(#glowCyan)">
-            <circle class="bead-fresh" r="4.5" fill="#e0f2fe" style="animation-delay:0s;"/>
-            <circle class="bead-fresh" r="4" fill="#7dd3fc" style="animation-delay:-0.9s;"/>
-            <circle class="bead-fresh" r="4.5" fill="#e0f2fe" style="animation-delay:-1.8s;"/>
+            <circle class="bead-fresh" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" style="animation-delay:0s;"/>
+            <circle class="bead-fresh" r="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.2" style="animation-delay:-0.9s;"/>
+            <circle class="bead-fresh" r="4.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" style="animation-delay:-1.8s;"/>
           </g>
           <g style="__SALINE_BEAD_STYLE__" filter="url(#glowCyan)">
-            <circle class="bead-saline" r="4.5" fill="#fef3c7" style="animation-delay:0s;"/>
-            <circle class="bead-saline" r="4" fill="#fcd34d" style="animation-delay:-0.9s;"/>
-            <circle class="bead-saline" r="4.5" fill="#fef3c7" style="animation-delay:-1.8s;"/>
+            <circle class="bead-saline" r="4.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" style="animation-delay:0s;"/>
+            <circle class="bead-saline" r="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2" style="animation-delay:-0.9s;"/>
+            <circle class="bead-saline" r="4.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" style="animation-delay:-1.8s;"/>
           </g>
 
           <!-- Fresh Valve & Flowmeter Pill -->
           <g class="__FRESH_VALVE_CLS__">
-            <circle cx="255" cy="110" r="18" fill="#0f172a" stroke="__FRESH_STATUS_BG__" stroke-width="3.5"/>
-            <line x1="244" y1="110" x2="266" y2="110" stroke="#e2e8f0" stroke-width="2.5"/>
-            <line x1="255" y1="99" x2="255" y2="121" stroke="#e2e8f0" stroke-width="2.5"/>
+            <circle cx="255" cy="110" r="18" fill="#FFFFFF" stroke="__FRESH_STATUS_BG__" stroke-width="3.5"/>
+            <line x1="244" y1="110" x2="266" y2="110" stroke="#2E1065" stroke-width="2.5"/>
+            <line x1="255" y1="99" x2="255" y2="121" stroke="#2E1065" stroke-width="2.5"/>
           </g>
           <rect x="225" y="70" width="60" height="18" rx="9" fill="__FRESH_STATUS_BG__"/>
-          <text x="255" y="83" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">__FRESH_STATUS__</text>
-          <rect x="302" y="132" width="76" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-          <text x="340" y="146" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">__FRESH_PCT__% Flow</text>
+          <text x="255" y="83" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">__FRESH_STATUS__</text>
+          <rect x="302" y="132" width="76" height="20" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2"/>
+          <text x="340" y="146" text-anchor="middle" fill="#0369A1" font-size="10" font-weight="700">__FRESH_PCT__% Flow</text>
 
           <!-- Saline Valve & Flowmeter Pill -->
           <g class="__SALINE_VALVE_CLS__">
-            <circle cx="255" cy="320" r="18" fill="#0f172a" stroke="__SALINE_STATUS_BG__" stroke-width="3.5"/>
-            <line x1="244" y1="320" x2="266" y2="320" stroke="#e2e8f0" stroke-width="2.5"/>
-            <line x1="255" y1="309" x2="255" y2="331" stroke="#e2e8f0" stroke-width="2.5"/>
+            <circle cx="255" cy="320" r="18" fill="#FFFFFF" stroke="__SALINE_STATUS_BG__" stroke-width="3.5"/>
+            <line x1="244" y1="320" x2="266" y2="320" stroke="#2E1065" stroke-width="2.5"/>
+            <line x1="255" y1="309" x2="255" y2="331" stroke="#2E1065" stroke-width="2.5"/>
           </g>
           <rect x="225" y="280" width="60" height="18" rx="9" fill="__SALINE_STATUS_BG__"/>
-          <text x="255" y="293" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">__SALINE_STATUS__</text>
-          <rect x="302" y="276" width="76" height="20" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
-          <text x="340" y="290" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">__SALINE_PCT__% Flow</text>
+          <text x="255" y="293" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">__SALINE_STATUS__</text>
+          <rect x="302" y="276" width="76" height="20" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+          <text x="340" y="290" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700">__SALINE_PCT__% Flow</text>
 
           <!-- CENTRAL MIXING CHAMBER -->
-          <rect x="470" y="42" width="70" height="30" rx="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-          <circle class="probe-led" cx="526" cy="57" r="4.5" fill="#22c55e"/>
-          <text x="498" y="61" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="800">MIXER</text>
-          <text x="505" y="32" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">MIXING CHAMBER</text>
+          <rect x="470" y="42" width="70" height="30" rx="8" fill="#4C1D95" stroke="#6D28D9" stroke-width="1.5"/>
+          <circle class="probe-led" cx="526" cy="57" r="4.5" fill="#34D399"/>
+          <text x="498" y="61" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">MIXER</text>
+          <text x="505" y="32" text-anchor="middle" fill="#4C1D95" font-size="12" font-weight="800">MIXING CHAMBER</text>
 
           <!-- Submerged EC Sensor Probe -->
-          <line x1="572" y1="74" x2="572" y2="232" stroke="#94a3b8" stroke-width="3"/>
-          <rect x="554" y="66" width="36" height="16" rx="4" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
-          <text x="572" y="77" text-anchor="middle" fill="#5eead4" font-size="8.5" font-weight="800">EC</text>
+          <line x1="572" y1="74" x2="572" y2="232" stroke="#6E6594" stroke-width="3"/>
+          <rect x="554" y="66" width="36" height="16" rx="4" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.5"/>
+          <text x="572" y="77" text-anchor="middle" fill="#4C1D95" font-size="8.5" font-weight="800">EC</text>
 
           <!-- Agitator Shaft -->
-          <line x1="505" y1="72" x2="505" y2="292" stroke="#cbd5e1" stroke-width="4.5"/>
-          <rect x="395" y="92" width="220" height="248" rx="22" fill="#0b1426" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="505" y1="72" x2="505" y2="292" stroke="#6E6594" stroke-width="4.5"/>
+          <rect x="395" y="92" width="220" height="248" rx="22" fill="#F2EEFB" stroke="#5B21B6" stroke-width="3"/>
 
           <g clip-path="url(#mixerClip)">
-            <rect x="395" y="155" width="220" height="190" fill="url(#mixGrad)" opacity="0.92"/>
-            <path class="wave-2" d="M 380 155 Q 407.5 141 435 155 T 490 155 T 545 155 T 600 155 T 655 155 T 710 155 T 765 155 L 765 345 L 380 345 Z" fill="rgba(255,255,255,0.22)"/>
-            <path class="wave-1" d="M 380 158 Q 407.5 171 435 158 T 490 158 T 545 158 T 600 158 T 655 158 T 710 158 T 765 158 L 765 345 L 380 345 Z" fill="rgba(255,255,255,0.28)"/>
+            <rect x="395" y="155" width="220" height="190" fill="url(#mixGrad)" opacity="0.9"/>
+            <path class="wave-2" d="M 380 155 Q 407.5 141 435 155 T 490 155 T 545 155 T 600 155 T 655 155 T 710 155 T 765 155 L 765 345 L 380 345 Z" fill="rgba(255,255,255,0.28)"/>
+            <path class="wave-1" d="M 380 158 Q 407.5 171 435 158 T 490 158 T 545 158 T 600 158 T 655 158 T 710 158 T 765 158 L 765 345 L 380 345 Z" fill="rgba(255,255,255,0.34)"/>
 
             <!-- Inlet Cascade Streams -->
-            <path style="__FRESH_JET_STYLE__" d="M 395 178 Q 420 182 428 212" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
-            <path style="__SALINE_JET_STYLE__" d="M 395 252 Q 422 256 432 280" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+            <path style="__FRESH_JET_STYLE__" d="M 395 178 Q 420 182 428 212" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+            <path style="__SALINE_JET_STYLE__" d="M 395 252 Q 422 256 432 280" fill="none" stroke="#FEF3C7" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
 
             <!-- Sensor Probe Tip Glow -->
-            <circle class="probe-led" cx="572" cy="232" r="5" fill="#2dd4bf"/>
+            <circle class="probe-led" cx="572" cy="232" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"/>
 
             <!-- Rising Bubbles -->
-            <circle class="bubble" cx="435" cy="312" r="4" fill="rgba(255,255,255,0.68)" style="--b-dur:2.4s; --b-delay:0s;"/>
-            <circle class="bubble" cx="468" cy="322" r="3" fill="rgba(255,255,255,0.58)" style="--b-dur:2.9s; --b-delay:0.6s;"/>
-            <circle class="bubble" cx="540" cy="315" r="4.5" fill="rgba(255,255,255,0.64)" style="--b-dur:2.2s; --b-delay:1.1s;"/>
-            <circle class="bubble" cx="578" cy="322" r="3.5" fill="rgba(255,255,255,0.56)" style="--b-dur:2.7s; --b-delay:0.3s;"/>
-            <circle class="bubble" cx="505" cy="308" r="3" fill="rgba(255,255,255,0.72)" style="--b-dur:2.0s; --b-delay:1.5s;"/>
+            <circle class="bubble" cx="435" cy="312" r="4" fill="rgba(255,255,255,0.75)" style="--b-dur:2.4s; --b-delay:0s;"/>
+            <circle class="bubble" cx="468" cy="322" r="3" fill="rgba(255,255,255,0.65)" style="--b-dur:2.9s; --b-delay:0.6s;"/>
+            <circle class="bubble" cx="540" cy="315" r="4.5" fill="rgba(255,255,255,0.7)" style="--b-dur:2.2s; --b-delay:1.1s;"/>
+            <circle class="bubble" cx="578" cy="322" r="3.5" fill="rgba(255,255,255,0.62)" style="--b-dur:2.7s; --b-delay:0.3s;"/>
+            <circle class="bubble" cx="505" cy="308" r="3" fill="rgba(255,255,255,0.78)" style="--b-dur:2.0s; --b-delay:1.5s;"/>
 
             <!-- Vortex Halo + Spinning Impeller -->
-            <circle class="impeller-halo" cx="505" cy="292" r="36" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle class="impeller-halo" cx="505" cy="292" r="36" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="10 8"/>
             <g class="impeller">
-              <ellipse cx="477" cy="292" rx="26" ry="7" fill="#f1f5f9" opacity="0.94"/>
-              <ellipse cx="533" cy="292" rx="26" ry="7" fill="#f1f5f9" opacity="0.94"/>
-              <ellipse cx="505" cy="264" rx="7" ry="26" fill="#cbd5e1" opacity="0.9"/>
-              <ellipse cx="505" cy="320" rx="7" ry="26" fill="#cbd5e1" opacity="0.9"/>
-              <circle cx="505" cy="292" r="9.5" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5"/>
+              <ellipse cx="477" cy="292" rx="26" ry="7" fill="#FFFFFF" opacity="0.95"/>
+              <ellipse cx="533" cy="292" rx="26" ry="7" fill="#FFFFFF" opacity="0.95"/>
+              <ellipse cx="505" cy="264" rx="7" ry="26" fill="#EDE9FE" opacity="0.92"/>
+              <ellipse cx="505" cy="320" rx="7" ry="26" fill="#EDE9FE" opacity="0.92"/>
+              <circle cx="505" cy="292" r="9.5" fill="#4C1D95" stroke="#FFFFFF" stroke-width="2.5"/>
             </g>
 
             <!-- Specular Glass Reflection -->
@@ -988,59 +1126,59 @@ def render_irrigation_animation(
           </g>
 
           <!-- Mixing Chamber Readout Badge -->
-          <rect x="415" y="352" width="180" height="48" rx="10" fill="#132238" stroke="#2c4870" stroke-width="1.5"/>
-          <text x="505" y="372" text-anchor="middle" fill="#5eead4" font-size="12.5" font-weight="800">Target EC: __TARGET_EC__ dS/m</text>
-          <text x="505" y="390" text-anchor="middle" fill="#cbd5e1" font-size="11">Total Batch: __TOTAL_VOL__ L</text>
+          <rect x="412" y="352" width="186" height="48" rx="11" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.6"/>
+          <text x="505" y="372" text-anchor="middle" fill="#4C1D95" font-size="12.5" font-weight="800">Target EC: __TARGET_EC__ dS/m</text>
+          <text x="505" y="390" text-anchor="middle" fill="#52487A" font-size="11" font-weight="600">Total Batch: __TOTAL_VOL__ L</text>
 
           <!-- OUTLET & CROP IRRIGATION ZONE -->
-          <path d="M 615 215 L 750 215 L 750 140 L 900 140" fill="none" stroke="#1e293b" stroke-width="15" stroke-linejoin="round"/>
+          <path d="M 615 215 L 750 215 L 750 140 L 900 140" fill="none" stroke="#DDD4F4" stroke-width="15" stroke-linejoin="round"/>
           <path d="M 615 215 L 750 215 L 750 140 L 900 140" class="pipe-flow outlet-flow" stroke-linejoin="round"/>
 
           <g filter="url(#glowCyan)">
-            <circle class="bead-outlet" r="4.5" fill="#ccfbf1" style="animation-delay:0s;"/>
-            <circle class="bead-outlet" r="4" fill="#5eead4" style="animation-delay:-0.7s;"/>
-            <circle class="bead-outlet" r="4.5" fill="#ccfbf1" style="animation-delay:-1.4s;"/>
+            <circle class="bead-outlet" r="4.5" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.5" style="animation-delay:0s;"/>
+            <circle class="bead-outlet" r="4" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.2" style="animation-delay:-0.7s;"/>
+            <circle class="bead-outlet" r="4.5" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.5" style="animation-delay:-1.4s;"/>
           </g>
 
           <g class="valve-spin-active">
-            <circle cx="678" cy="215" r="17" fill="#0f172a" stroke="#2dd4bf" stroke-width="3.5"/>
-            <line x1="668" y1="215" x2="688" y2="215" stroke="#e2e8f0" stroke-width="2.5"/>
-            <line x1="678" y1="205" x2="678" y2="225" stroke="#e2e8f0" stroke-width="2.5"/>
+            <circle cx="678" cy="215" r="17" fill="#FFFFFF" stroke="#6D28D9" stroke-width="3.5"/>
+            <line x1="668" y1="215" x2="688" y2="215" stroke="#2E1065" stroke-width="2.5"/>
+            <line x1="678" y1="205" x2="678" y2="225" stroke="#2E1065" stroke-width="2.5"/>
           </g>
-          <rect x="644" y="176" width="68" height="18" rx="9" fill="#2dd4bf"/>
-          <text x="678" y="189" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">IRRIGATE</text>
+          <rect x="644" y="176" width="68" height="18" rx="9" fill="#5B21B6"/>
+          <text x="678" y="189" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">IRRIGATE</text>
 
           <!-- Drip Emitters -->
-          <rect x="780" y="144" width="12" height="11" rx="2.5" fill="#94a3b8"/>
-          <rect x="832" y="144" width="12" height="11" rx="2.5" fill="#94a3b8"/>
-          <rect x="884" y="144" width="12" height="11" rx="2.5" fill="#94a3b8"/>
+          <rect x="780" y="144" width="12" height="11" rx="2.5" fill="#6E6594"/>
+          <rect x="832" y="144" width="12" height="11" rx="2.5" fill="#6E6594"/>
+          <rect x="884" y="144" width="12" height="11" rx="2.5" fill="#6E6594"/>
 
           <!-- Crop Field Card -->
-          <rect x="752" y="232" width="180" height="160" rx="16" fill="#0c261b" stroke="#22c55e" stroke-width="2.2"/>
-          <path d="M 754 338 L 930 338 L 930 375 Q 930 390 915 390 L 769 390 Q 754 390 754 375 Z" fill="#451a03" opacity="0.9"/>
+          <rect x="752" y="232" width="180" height="160" rx="16" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+          <path d="M 754 338 L 930 338 L 930 375 Q 930 390 915 390 L 769 390 Q 754 390 754 375 Z" fill="#5C2D0C" opacity="0.9"/>
 
           <!-- Expanding Soil Moisture Ripples -->
-          <ellipse class="ripple" cx="786" cy="340" rx="11" ry="3.5" fill="none" stroke="#5eead4" stroke-width="1.6" style="--r-delay:0s;"/>
-          <ellipse class="ripple" cx="838" cy="340" rx="11" ry="3.5" fill="none" stroke="#5eead4" stroke-width="1.6" style="--r-delay:0.43s;"/>
-          <ellipse class="ripple" cx="890" cy="340" rx="11" ry="3.5" fill="none" stroke="#5eead4" stroke-width="1.6" style="--r-delay:0.86s;"/>
+          <ellipse class="ripple" cx="786" cy="340" rx="11" ry="3.5" fill="none" stroke="#0EA5E9" stroke-width="1.6" style="--r-delay:0s;"/>
+          <ellipse class="ripple" cx="838" cy="340" rx="11" ry="3.5" fill="none" stroke="#0EA5E9" stroke-width="1.6" style="--r-delay:0.43s;"/>
+          <ellipse class="ripple" cx="890" cy="340" rx="11" ry="3.5" fill="none" stroke="#0EA5E9" stroke-width="1.6" style="--r-delay:0.86s;"/>
 
           <!-- Falling Water Drops -->
-          <path class="drip" d="M 786 158 C 782 165 782 171 786 171 C 790 171 790 165 786 158 Z" fill="#5eead4" style="--d-delay:0s;"/>
-          <path class="drip" d="M 838 158 C 834 165 834 171 838 171 C 842 171 842 165 838 158 Z" fill="#5eead4" style="--d-delay:0.43s;"/>
-          <path class="drip" d="M 890 158 C 886 165 886 171 890 171 C 894 171 894 165 890 158 Z" fill="#5eead4" style="--d-delay:0.86s;"/>
+          <path class="drip" d="M 786 158 C 782 165 782 171 786 171 C 790 171 790 165 786 158 Z" fill="#0EA5E9" style="--d-delay:0s;"/>
+          <path class="drip" d="M 838 158 C 834 165 834 171 838 171 C 842 171 842 165 838 158 Z" fill="#0EA5E9" style="--d-delay:0.43s;"/>
+          <path class="drip" d="M 890 158 C 886 165 886 171 890 171 C 894 171 894 165 890 158 Z" fill="#0EA5E9" style="--d-delay:0.86s;"/>
 
           <!-- Swaying Crops -->
           <g class="plant-sway">
-            <path d="M 792 338 Q 788 306 776 296" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M 792 338 Q 798 303 810 294" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M 842 338 Q 838 298 824 286" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
-            <path d="M 842 338 Q 848 294 862 286" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
-            <path d="M 892 338 Q 888 306 876 296" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M 892 338 Q 898 303 910 294" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M 792 338 Q 788 306 776 296" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M 792 338 Q 798 303 810 294" fill="none" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M 842 338 Q 838 298 824 286" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 842 338 Q 848 294 862 286" fill="none" stroke="#22C55E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 892 338 Q 888 306 876 296" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M 892 338 Q 898 303 910 294" fill="none" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
           </g>
 
-          <text x="842" y="266" text-anchor="middle" fill="#bbf7d0" font-size="14" font-weight="800">__CROP_ICON__ __CROP_NAME__</text>
-          <text x="842" y="369" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Irrigating @ __TARGET_EC__ dS/m</text>
+          <text x="842" y="266" text-anchor="middle" fill="#14532D" font-size="14" font-weight="800">__CROP_ICON__ __CROP_NAME__</text>
+          <text x="842" y="369" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="700">Irrigating @ __TARGET_EC__ dS/m</text>
         </svg>
       </div>
 
@@ -1097,7 +1235,16 @@ def render_irrigation_animation(
 
 # 8. LEFT-SIDE NAVIGATION & QUICK-ACCESS PANEL
 with st.sidebar:
-    st.markdown("### 🧭 Control & Navigation")
+    st.markdown(
+        """
+        <div class="sb-brand">
+          <div class="sb-brand-title">🌱 AgroSalinity Monitor</div>
+          <div class="sb-brand-sub">Scientific Irrigation Control Console</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown("#### 🧭 Control & Navigation")
 
     nav_view = st.radio(
         "Dashboard View",
@@ -1220,8 +1367,9 @@ st.markdown(
     f"""
     <div class="hero-banner">
       <div>
+        <div class="hero-eyebrow">Precision Hydro-Agronomy &amp; Salinity Telemetry</div>
         <div class="hero-title">🌱 Smart Salt-Water Crop Analysis</div>
-        <p class="hero-sub">Precision Salinity Blending • Real-Time Hydraulic Digital Twin • Crop ECe Advisory</p>
+        <p class="hero-sub">Real-Time Hydraulic Digital Twin • Precision EC Blending • Crop ECe Advisory</p>
       </div>
       <div class="hero-badge">
         <span class="hero-badge-dot"></span>
@@ -1374,22 +1522,22 @@ if show_results:
         st.markdown(
             f"""
             <div class="kpi-grid">
-              <div class="kpi-card" style="--accent: #0ea5e9;">
+              <div class="kpi-card" style="--accent: #0284C7;">
                 <div class="kpi-label">Freshwater Required</div>
                 <div class="kpi-value">{res['fresh_volume']:.2f} L</div>
                 <div class="kpi-sub">{fresh_ml:,.0f} mL • {fresh_pct:.2f}% share</div>
               </div>
-              <div class="kpi-card" style="--accent: #f59e0b;">
+              <div class="kpi-card" style="--accent: #7C3AED;">
                 <div class="kpi-label">Saline Water Required</div>
                 <div class="kpi-value">{res['saline_volume']:.2f} L</div>
                 <div class="kpi-sub">{saline_ml:,.0f} mL • {saline_pct:.2f}% share</div>
               </div>
-              <div class="kpi-card" style="--accent: #14b8a6;">
+              <div class="kpi-card" style="--accent: #4C1D95;">
                 <div class="kpi-label">Calculated Final EC</div>
                 <div class="kpi-value">{res['target_ec']:.2f} dS/m</div>
                 <div class="kpi-sub">Est. TDS ~{res['est_tds_ppm']:,.0f} ppm (EC × 640)</div>
               </div>
-              <div class="kpi-card" style="--accent: #22c55e;">
+              <div class="kpi-card" style="--accent: #10B981;">
                 <div class="kpi-label">Selected Crop</div>
                 <div class="kpi-value">{res['crop_icon']} {html.escape(res['crop'])}</div>
                 <div class="kpi-sub">{ece_note}</div>
