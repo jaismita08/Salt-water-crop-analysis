@@ -1,4 +1,4 @@
-"""Drop-in Wokwi Simulator + LoRa + Blending + Tamil Voice Streamlit Module."""
+"""Prettier Drop-in Wokwi Simulator + LoRa + Blending + Tamil Voice Module."""
 
 from __future__ import annotations
 
@@ -45,6 +45,70 @@ LOCK_MESSAGES: dict[str, dict[str, str]] = {
         "ta": "கலவைக்குப் பிறகு உப்பு அளவு இலக்கை விட மாறுபட்டுள்ளது. வால்வுகள் மூடப்பட்டன.",
     },
 }
+
+THEME_CSS = """
+<style>
+.stApp {
+    background: radial-gradient(circle at 85% 10%, #0d332a 0%, #07161b 45%, #040b0f 100%);
+    color: #e2e8f0;
+}
+.wk-hero {
+    background: linear-gradient(125deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.12));
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    border-radius: 18px;
+    padding: 16px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
+}
+.wk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.wk-pill-safe { background: rgba(16,185,129,0.20); color: #6ee7b7; border: 1px solid #10b981; }
+.wk-pill-lock { background: rgba(239,68,68,0.20); color: #fca5a5; border: 1px solid #ef4444; }
+.wk-pill-wifi { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.5); }
+.wk-pill-lora { background: rgba(245,158,11,0.20); color: #fcd34d; border: 1px solid #f59e0b; }
+.wk-kpi {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(9, 17, 28, 0.90));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-top: 3px solid var(--accent, #10b981);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.wk-kpi-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.wk-kpi-val   { font-size: 25px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+.wk-kpi-sub   { font-size: 12px; color: #a7f3d0; margin-top: 2px; }
+.wk-iframe-wrap {
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+div[data-baseweb="tab-list"] {
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+}
+button[data-baseweb="tab"] {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+}
+</style>
+"""
 
 
 @dataclass
@@ -228,58 +292,120 @@ def compute_optimal_blend(
     )
 
 
+def _kpi_card(label: str, val: str, sub: str, accent: str) -> None:
+    st.markdown(
+        f"""
+        <div class="wk-kpi" style="--accent:{accent};">
+          <div class="wk-kpi-label">{label}</div>
+          <div class="wk-kpi-val">{val}</div>
+          <div class="wk-kpi-sub">{sub}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def _render_schematic(state: TelemetryState) -> str:
     col = "#ef4444" if state.locked else "#10b981"
+    glow = "rgba(239,68,68,0.35)" if state.locked else "rgba(16,185,129,0.35)"
     pump_txt = "LOCKED" if state.locked else "PUMP ON"
     fill_h = max(6, min(64, int((state.rain_l / 100.0) * 64)))
-    tank_y = 24 + (64 - fill_h)
+    tank_y = 26 + (64 - fill_h)
     ec_r, ec_b1, ec_b2 = state.ec_sources
+    flow_anim = "" if state.locked else '<animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.9s" repeatCount="indefinite"/>'
+    low_bar = max(4, int((state.deg_low / 180.0) * 124))
+    high_bar = max(4, int((state.deg_high / 180.0) * 124))
+
     return f"""
-    <svg viewBox="0 0 800 220" width="100%" style="background:#0b1720;border:1px solid #1e3a3a;border-radius:14px;">
-      <rect x="20" y="20" width="120" height="72" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="24" y="{tank_y}" width="112" height="{fill_h}" rx="6" fill="rgba(56,189,248,0.45)"/>
-      <text x="80" y="48" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Rainwater</text>
-      <text x="80" y="66" text-anchor="middle" fill="#bae6fd" font-size="11">{ec_r:.2f} dS/m | {state.rain_l:.0f}L</text>
+    <svg viewBox="0 0 820 236" width="100%" style="background:linear-gradient(180deg,#08151d,#061016);border:1px solid rgba(52,211,153,0.28);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,0.35);">
+      <defs>
+        <linearGradient id="rainGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.45"/>
+        </linearGradient>
+        <linearGradient id="mixGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#082420"/>
+          <stop offset="100%" stop-color="#091622"/>
+        </linearGradient>
+      </defs>
 
-      <rect x="20" y="108" width="120" height="44" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-      <text x="80" y="127" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Borewell 1</text>
-      <text x="80" y="143" text-anchor="middle" fill="#fde68a" font-size="11">{ec_b1:.2f} dS/m</text>
+      <!-- Rainwater Tank -->
+      <rect x="20" y="22" width="132" height="72" rx="12" fill="#0b1624" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="24" y="{tank_y}" width="124" height="{fill_h}" rx="7" fill="url(#rainGrad)"/>
+      <text x="86" y="48" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">💧 Rainwater</text>
+      <text x="86" y="68" text-anchor="middle" fill="#e0f2fe" font-size="11.5">{ec_r:.2f} dS/m · {state.rain_l:.0f}L</text>
 
-      <rect x="20" y="162" width="120" height="44" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
-      <text x="80" y="181" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Borewell 2</text>
-      <text x="80" y="197" text-anchor="middle" fill="#ddd6fe" font-size="11">{ec_b2:.2f} dS/m</text>
+      <!-- Borewell 1 & 2 -->
+      <rect x="20" y="108" width="132" height="46" rx="11" fill="#0b1624" stroke="#f59e0b" stroke-width="1.8"/>
+      <text x="86" y="128" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">🪨 Borewell 1</text>
+      <text x="86" y="145" text-anchor="middle" fill="#fde68a" font-size="11.5">{ec_b1:.2f} dS/m</text>
 
-      <line x1="140" y1="56" x2="250" y2="70" stroke="{col}" stroke-width="4" stroke-dasharray="6 4"/>
-      <line x1="140" y1="150" x2="250" y2="150" stroke="{col}" stroke-width="4" stroke-dasharray="6 4"/>
+      <rect x="20" y="166" width="132" height="46" rx="11" fill="#0b1624" stroke="#a78bfa" stroke-width="1.8"/>
+      <text x="86" y="186" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">🌊 Borewell 2</text>
+      <text x="86" y="203" text-anchor="middle" fill="#ddd6fe" font-size="11.5">{ec_b2:.2f} dS/m</text>
 
-      <rect x="250" y="42" width="150" height="56" rx="12" fill="#0e222a" stroke="#38bdf8" stroke-width="2"/>
-      <text x="325" y="65" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">Low Valve ({state.src_low})</text>
-      <text x="325" y="84" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">{state.v_low:.1f} L | {state.deg_low}°</text>
+      <!-- Animated Pipes -->
+      <line x1="152" y1="58" x2="255" y2="70" stroke="{col}" stroke-width="4" stroke-dasharray="10 6">{flow_anim}</line>
+      <line x1="152" y1="155" x2="255" y2="155" stroke="{col}" stroke-width="4" stroke-dasharray="10 6">{flow_anim}</line>
 
-      <rect x="250" y="122" width="150" height="56" rx="12" fill="#0e222a" stroke="#34d399" stroke-width="2"/>
-      <text x="325" y="145" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">High Valve ({state.src_high})</text>
-      <text x="325" y="164" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">{state.v_high:.1f} L | {state.deg_high}°</text>
+      <!-- Servo Valves with Opening Bars -->
+      <rect x="255" y="38" width="160" height="66" rx="13" fill="#0d212b" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="335" y="59" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">LOW VALVE ({state.src_low})</text>
+      <text x="335" y="77" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">{state.v_low:.1f} L · {state.deg_low}°</text>
+      <rect x="273" y="88" width="124" height="6" rx="3" fill="#1e293b"/>
+      <rect x="273" y="88" width="{low_bar}" height="6" rx="3" fill="#38bdf8"/>
 
-      <line x1="400" y1="70" x2="470" y2="105" stroke="{col}" stroke-width="4"/>
-      <line x1="400" y1="150" x2="470" y2="115" stroke="{col}" stroke-width="4"/>
+      <rect x="255" y="122" width="160" height="66" rx="13" fill="#0d212b" stroke="#34d399" stroke-width="1.8"/>
+      <text x="335" y="143" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">HIGH VALVE ({state.src_high})</text>
+      <text x="335" y="161" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">{state.v_high:.1f} L · {state.deg_high}°</text>
+      <rect x="273" y="172" width="124" height="6" rx="3" fill="#1e293b"/>
+      <rect x="273" y="172" width="{high_bar}" height="6" rx="3" fill="#34d399"/>
 
-      <rect x="470" y="52" width="155" height="116" rx="14" fill="#071a18" stroke="{col}" stroke-width="2.5"/>
-      <text x="547" y="78" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MIXING CHAMBER</text>
-      <text x="547" y="110" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">{state.final_ec:.2f} dS/m</text>
-      <text x="547" y="132" text-anchor="middle" fill="#6ee7b7" font-size="11">Target: {state.target_ec:.2f} dS/m</text>
-      <text x="547" y="152" text-anchor="middle" fill="{col}" font-size="11" font-weight="700">{"POST-MIX OK" if not state.locked else "LOCKED"}</text>
+      <!-- Pipes to Mixing Chamber -->
+      <line x1="415" y1="71" x2="482" y2="108" stroke="{col}" stroke-width="4" stroke-dasharray="10 6">{flow_anim}</line>
+      <line x1="415" y1="155" x2="482" y2="122" stroke="{col}" stroke-width="4" stroke-dasharray="10 6">{flow_anim}</line>
 
-      <line x1="625" y1="110" x2="675" y2="110" stroke="{col}" stroke-width="5"/>
-      <circle cx="732" cy="110" r="44" fill="#0f172a" stroke="{col}" stroke-width="3.5"/>
-      <text x="732" y="108" text-anchor="middle" fill="{col}" font-size="13" font-weight="800">{pump_txt}</text>
-      <text x="732" y="126" text-anchor="middle" fill="#cbd5e1" font-size="11">{state.crop} [{state.stage}]</text>
+      <!-- Mixing Chamber -->
+      <rect x="482" y="52" width="164" height="124" rx="16" fill="url(#mixGrad)" stroke="{col}" stroke-width="2.5"/>
+      <text x="564" y="78" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">MIXING CHAMBER</text>
+      <text x="564" y="112" text-anchor="middle" fill="#f8fafc" font-size="23" font-weight="800">{state.final_ec:.2f} dS/m</text>
+      <text x="564" y="135" text-anchor="middle" fill="#6ee7b7" font-size="12">Target: {state.target_ec:.2f} dS/m</text>
+      <rect x="506" y="146" width="116" height="20" rx="10" fill="{glow}"/>
+      <text x="564" y="160" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">{"VERIFIED SAFE" if not state.locked else "FLOW BLOCKED"}</text>
+
+      <!-- Pump Outlet -->
+      <line x1="646" y1="114" x2="692" y2="114" stroke="{col}" stroke-width="5" stroke-dasharray="10 6">{flow_anim}</line>
+      <circle cx="748" cy="114" r="46" fill="#0b1624" stroke="{col}" stroke-width="3.5"/>
+      <circle cx="748" cy="114" r="52" fill="none" stroke="{glow}" stroke-width="3"/>
+      <text x="748" y="112" text-anchor="middle" fill="{col}" font-size="13.5" font-weight="800">{pump_txt}</text>
+      <text x="748" y="130" text-anchor="middle" fill="#cbd5e1" font-size="11">{state.crop} · {state.stage}</text>
     </svg>
     """
 
 
 def render_wokwi_panel(lang: str = "en") -> TelemetryState:
-    """Render the complete Wokwi Live Bridge + Mixing Visualizer + Tamil Voice widget."""
-    tab_sim, tab_paste = st.tabs(["🎛️ Wokwi Twin Controls", "📋 Paste Live Wokwi Serial"])
+    """Render the sleek Wokwi Live Embed + Twin Controls + Schematic + Tamil Voice."""
+    st.markdown(THEME_CSS, unsafe_allow_html=True)
+
+    tab_wokwi, tab_sim, tab_paste = st.tabs([
+        "🔌 Live Wokwi Simulator",
+        "🎛️ Wokwi Twin Controls",
+        "📋 Paste Live Wokwi Serial",
+    ])
+
+    with tab_wokwi:
+        wokwi_url = st.text_input(
+            "Wokwi Project Embed URL",
+            value="https://wokwi.com/projects/482443763290363905?embed=1",
+            key="wk_embed_url",
+        )
+        st.markdown('<div class="wk-iframe-wrap">', unsafe_allow_html=True)
+        components.iframe(wokwi_url, height=560, scrolling=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+        st.caption(
+            "Start your ESP32 simulation above. Copy any JSON or LORA_TX line from Wokwi's Serial Monitor "
+            "into 'Paste Live Wokwi Serial' to sync the schematic & Tamil voice assistant."
+        )
 
     with tab_paste:
         sample = '{"mode":"WIFI","crop":"Tomato","stage":"Veg","targetEC":1.70,"maxEC":2.30,"tempC":26.0,"rainL":78.0,"ec":[0.35,5.10,2.40],"srcL":"Rain","srcH":"Bore2","vLow":3.41,"vHigh":6.59,"degLow":61,"degHigh":119,"finalEC":1.71,"freshSaved":65.9,"pump":true,"locked":false,"reason":"NONE"}'
@@ -314,19 +440,44 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
     if "wk_parsed" in st.session_state and st.checkbox("Use Pasted Wokwi Frame", value=True, key="wk_use_pasted"):
         state = st.session_state["wk_parsed"]
 
+    net_pill = (
+        f'<span class="wk-pill wk-pill-lora">📡 Offline LoRa · {state.lora_rssi} dBm</span>'
+        if state.mode == "LORA"
+        else '<span class="wk-pill wk-pill-wifi">📶 Wi-Fi Telemetry Online</span>'
+    )
+    lock_pill = (
+        '<span class="wk-pill wk-pill-lock">🛑 SAFETY LOCK ACTIVE</span>'
+        if state.locked
+        else '<span class="wk-pill wk-pill-safe">✅ TARGET ACHIEVED</span>'
+    )
     reason_msg = LOCK_MESSAGES.get(state.reason, LOCK_MESSAGES["UNSAFE_OR_EXTREME_EC"]).get(lang, "")
-    if state.locked:
-        st.error(f"🛑 **SAFETY LOCK ({state.mode})** — {reason_msg}")
-    else:
-        st.success(f"✅ **VERIFIED SAFE ({state.mode})** — {reason_msg}")
+
+    st.markdown(
+        f"""
+        <div class="wk-hero">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:#f8fafc;">🌱 AgroBlend AI · Live Hardware Twin</div>
+            <div style="font-size:13px;color:#cbd5e1;margin-top:3px;">{reason_msg}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">{net_pill}{lock_pill}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Target ECw", f"{state.target_ec:.2f} dS/m", f"Max {state.max_ec:.2f}")
-    k2.metric("Post-Mix ECw", f"{state.final_ec:.2f} dS/m", f"{state.src_low}+{state.src_high}")
-    k3.metric("Freshwater Saved", f"{state.fresh_saved_pct:.1f}%", f"Rain {state.rain_l:.0f} L")
-    k4.metric("Pump / Valves", "ON" if state.pump_on else "LOCKED", f"{state.deg_low}° / {state.deg_high}°")
+    with k1:
+        _kpi_card("Target ECw", f"{state.target_ec:.2f} dS/m", f"{state.crop} [{state.stage}] · Max {state.max_ec:.2f}", "#38bdf8")
+    with k2:
+        _kpi_card("Post-Mix ECw", f"{state.final_ec:.2f} dS/m", f"Blend: {state.src_low} + {state.src_high}", "#ef4444" if state.locked else "#10b981")
+    with k3:
+        _kpi_card("Freshwater Saved", f"{state.fresh_saved_pct:.1f}%", f"Rain Tank: {state.rain_l:.0f} L · {state.temp_c:.1f}°C", "#34d399")
+    with k4:
+        _kpi_card("Pump & Valves", "RUNNING" if state.pump_on else "LOCKED", f"Servos: {state.deg_low}° / {state.deg_high}°", "#f59e0b" if state.locked else "#22d3ee")
 
+    st.write("")
     st.markdown(_render_schematic(state), unsafe_allow_html=True)
+    st.write("")
 
     ta_reply = (
         f"எச்சரிக்கை! {state.crop} பயிருக்கு இந்த நீர் பாதுகாப்பற்றது. {LOCK_MESSAGES.get(state.reason, LOCK_MESSAGES['UNSAFE_OR_EXTREME_EC'])['ta']}"
@@ -340,30 +491,65 @@ def render_wokwi_panel(lang: str = "en") -> TelemetryState:
     )
     voice_text = ta_reply if lang == "ta" else en_reply
     speech_lang = "ta-IN" if lang == "ta" else "en-IN"
-    voice_payload = json.dumps({"text": voice_text, "lang": speech_lang}, ensure_ascii=False)
+    voice_payload = json.dumps({"text": voice_text, "lang": speech_lang, "isTa": lang == "ta"}, ensure_ascii=False)
 
     components.html(
         f"""
-        <div style="background:#0e222a;border:1px solid #10b981;border-radius:12px;padding:12px;color:#ecfdf5;font-family:sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <div style="font-size:13px;"><b>🎙️ Voice Assistant:</b> {voice_text}</div>
-          <button id="wkSpeakBtn"
-            style="background:#10b981;color:#fff;border:none;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap;">
-            🔊 Speak
-          </button>
+        <div style="background:linear-gradient(135deg,rgba(14,34,42,0.95),rgba(9,24,20,0.95));
+                    border:1px solid rgba(52,211,153,0.40);border-radius:14px;padding:14px 16px;
+                    color:#ecfdf5;font-family:'Segoe UI',sans-serif;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:700;letter-spacing:0.04em;">
+              {"🎙️ தமிழ் குரல் உதவியாளர் (Voice Input + Output)" if lang == "ta" else "🎙️ Bilingual Farmer Voice Assistant (Speech Input + Output)"}
+            </div>
+            <div id="wkVoiceMsg" style="font-size:13.5px;margin-top:4px;color:#f8fafc;">{voice_text}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="wkMicBtn" style="background:rgba(56,189,248,0.22);color:#bae6fd;border:1px solid #38bdf8;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;">
+              🎤 Ask
+            </button>
+            <button id="wkSpeakBtn" style="background:linear-gradient(90deg,#10b981,#059669);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;">
+              🔊 Speak
+            </button>
+          </div>
         </div>
         <script>
           const WK_VOICE = {voice_payload};
-          document.getElementById("wkSpeakBtn").addEventListener("click", () => {{
+          function speakNow() {{
+            if (!('speechSynthesis' in window)) return;
             const u = new SpeechSynthesisUtterance(WK_VOICE.text);
             u.lang = WK_VOICE.lang;
             speechSynthesis.cancel();
             speechSynthesis.speak(u);
+          }}
+          document.getElementById("wkSpeakBtn").addEventListener("click", speakNow);
+          document.getElementById("wkMicBtn").addEventListener("click", () => {{
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {{ speakNow(); return; }}
+            const rec = new SR();
+            rec.lang = WK_VOICE.lang;
+            document.getElementById("wkMicBtn").innerText = "🔴 Listening";
+            rec.onresult = (e) => {{
+              document.getElementById("wkVoiceMsg").innerText = '"' + e.results[0][0].transcript + '" → ' + WK_VOICE.text;
+              speakNow();
+            }};
+            rec.onend = () => {{ document.getElementById("wkMicBtn").innerText = "🎤 Ask"; }};
+            rec.start();
           }});
         </script>
         """,
-        height=76,
+        height=92,
     )
+
     with st.expander("📡 Raw Wokwi / LoRa Frame"):
-        st.code(state.raw_frame)
+        st.code(state.raw_frame, language="json" if state.mode == "WIFI" else "text")
 
     return state
+
+
+if __name__ == "__main__":
+    st.set_page_config(page_title="AgroBlend AI — Wokwi Twin", page_icon="🌱", layout="wide")
+    top_l, top_r = st.columns([4, 1])
+    top_l.markdown("## 🌱 AgroBlend AI — Smart Saline Water Controller")
+    lang_pick = top_r.radio("Language / மொழி", ["English", "தமிழ்"], horizontal=True)
+    render_wokwi_panel(lang="ta" if lang_pick == "தமிழ்" else "en")
